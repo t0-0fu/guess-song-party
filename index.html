@@ -319,7 +319,7 @@ const PEER_OPTS = {
     { urls: 'stun:global.stun.twilio.com:3478' }
   ] }
 };
-const APP_VERSION = 'v1.3';
+const APP_VERSION = 'v1.4';
 document.querySelectorAll('.ver').forEach(s => s.textContent = '（版本 ' + APP_VERSION + '）');
 const TOTAL_Q = 15;
 const ANSWER_MS = 5000;
@@ -333,12 +333,24 @@ const PRESETS = [
   '米津玄師','YOASOBI','Aimer','LiSA','Official髭男dism','King Gnu','Ado','あいみょん','宇多田ヒカル','Mrs. GREEN APPLE',
   '鬼滅の刃','進撃の巨人','Taylor Swift','Ed Sheeran','Bruno Mars','Coldplay','Maroon 5','The Weeknd','Billie Eilish','Imagine Dragons'
 ];
-/* 網站每局神秘加碼用：預設歌手＋更多熱門動畫 */
-const SURPRISE = PRESETS.concat([
-  '呪術廻戦','葬送のフリーレン','推しの子','SPY×FAMILY','チェンソーマン','ぼっち・ざ・ろっく！',
-  '鋼の錬金術師','NARUTO','ONE PIECE','僕のヒーローアカデミア','東京喰種','ソードアート・オンライン',
-  '新世紀エヴァンゲリオン','君の名は。','すずめの戸締まり','ラブライブ！','名探偵コナン','ドラゴンボール'
-]);
+/* 網站每局神秘加碼用：只抽熱門動畫（用日文原名搜尋 JP 商店最準） */
+const SURPRISE = [
+  '鬼滅の刃','進撃の巨人','呪術廻戦','葬送のフリーレン','推しの子','SPY×FAMILY','チェンソーマン','ぼっち・ざ・ろっく！',
+  '鋼の錬金術師','NARUTO -ナルト-','ONE PIECE','僕のヒーローアカデミア','ソードアート・オンライン','新世紀エヴァンゲリオン',
+  '天気の子','名探偵コナン','ハイキュー','薬屋のひとりごと','ダンダダン','BLEACH','HUNTER×HUNTER','けいおん','コードギアス',
+  '四月は君の嘘','ヴァイオレット・エヴァーガーデン','Re:ゼロから始める異世界生活','転生したらスライムだった件','炎炎ノ消防隊',
+  '七つの大罪','魔法少女まどか☆マギカ','かぐや様は告らせたい','五等分の花嫁','ブルーロック','機動戦士ガンダム','マクロス',
+  'うたわれるもの','ガールズバンドクライ','僕の心のヤバイやつ'
+];
+const KANA_RE = /[぀-ヿ]/;
+/* 翻唱、鋼琴版、八音盒等改編版本（不是原曲） */
+const COVER_TITLE_RE = /\(from\s|\bfrom\s+["“「『]|\bcover\b|piano\s*(ver|version|arrange)|ピアノ|鋼琴|編曲|オルゴール|music\s*box|full\s*version/i;
+const COVER_COLLECTION_RE = /カバー|\bcovers?\b|アニソン魂|ピアノ|鋼琴|編曲|オルゴール|music\s*box|lullaby|8-bit/i;
+/* 動畫原聲帶（多為配樂 BGM，大家通常沒聽過） */
+const OST_RE = /soundtrack|サウンドトラック|サントラ|\bo\.?s\.?t\b|\bbgm\b/i;
+const ANIME_GENRE_RE = /アニメ|動畫|動画|anime/i;
+/* 角色歌（聲優以 CV 名義演唱），只在網站加碼時排除 */
+const CV_RE = /\bCV[.:：]/i;
 
 function shuffle(arr){
   const a = arr.slice();
@@ -560,7 +572,8 @@ async function itunesSearch(term, country){
   }
 }
 /* 過濾：要有 previewUrl、排除伴奏/卡拉OK/Remix/Live，並以清理後歌名去重 */
-function filterSongs(results, kw){
+function kwNorm(s){ return String(s || '').toLowerCase().replace(/[\s・!！?？。.:：]/g, ''); }
+function filterSongs(results, kw, strict){
   const out = [];
   const keys = new Set();
   const ids = new Set();
@@ -569,6 +582,12 @@ function filterSongs(results, kw){
     if(r.kind && r.kind !== 'song') continue;
     if(BAD_RE.test(r.trackName)) continue;
     if(r.trackCensoredName && BAD_RE.test(r.trackCensoredName)) continue;
+    const coll = r.collectionName || '';
+    if(COVER_TITLE_RE.test(r.trackName) || COVER_COLLECTION_RE.test(coll)) continue;
+    if(ANIME_GENRE_RE.test(r.primaryGenreName || '') && OST_RE.test(coll)) continue;
+    if(strict && (CV_RE.test(r.artistName || '') || OST_RE.test(coll))) continue;
+    // 加碼動畫：歌名裡直接含動畫名的，幾乎都是山寨翻唱（例如「鬼滅の刃 / Otaku Weird」）
+    if(strict && kwNorm(r.trackName).includes(kwNorm(kw))) continue;
     const key = titleKey(r.trackName);
     if(keys.has(key) || ids.has(r.trackId)) continue;
     keys.add(key); ids.add(r.trackId);
@@ -794,9 +813,9 @@ const H = {
       if(!seen.has(k.toLowerCase())){ seen.add(k.toLowerCase()); bonus.push(k); }
     }
     kws = shuffle(kws).slice(0, 16 - bonus.length).concat(bonus);
-    this.broadcast({ t: 'building', text: `盲投池 ${kws.length - bonus.length} 組＋網站神秘加碼 ${bonus.length} 組，開始抓歌…` });
+    this.broadcast({ t: 'building', text: `盲投池 ${kws.length - bonus.length} 組＋網站神秘動畫加碼 ${bonus.length} 部，開始抓歌…` });
     try{
-      await this.buildLibrary(kws);
+      await this.buildLibrary(kws, new Set(bonus));
     }catch(e){
       console.error(e);
       this.questions = [];
@@ -815,18 +834,27 @@ const H = {
     this.broadcastPlayers();
     this.nextQuestion();
   },
-  async buildLibrary(kws){
+  async buildLibrary(kws, bonusSet){
+    bonusSet = bonusSet || new Set();
     const pools = {};
     const queue = kws.slice();
     let done = 0;
     const worker = async () => {
       while(queue.length){
         const kw = queue.shift();
-        let list = filterSongs(await itunesSearch(kw, 'TW'), kw);
-        if(list.length < 10){
-          const more = filterSongs(await itunesSearch(kw, 'JP'), kw);
+        const isBonus = bonusSet.has(kw);
+        // 動畫加碼或含日文假名的關鍵字先查 JP 商店：歌名是日文原名，翻唱也比較少
+        // （TW 商店常把日文歌名改成羅馬拼音，所以 JP 找不到 4 首才補 TW）
+        const jpFirst = isBonus || KANA_RE.test(kw);
+        const order = jpFirst ? ['JP', 'TW'] : ['TW', 'JP'];
+        let list = filterSongs(await itunesSearch(kw, order[0]), kw, isBonus);
+        const needMore = jpFirst ? list.length < 4 : list.length < 10;
+        if(needMore){
+          const more = filterSongs(await itunesSearch(kw, order[1]), kw, isBonus);
           list = mergeSongs(list, more);
         }
+        // 網站加碼只取最熱門的前 8 首，避免冷門歌
+        if(isBonus) list = list.slice(0, 8);
         pools[kw] = list;
         done++;
         this.broadcast({ t: 'building', text: `抓歌中… ${done} / ${kws.length} 組關鍵字完成` });
