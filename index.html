@@ -160,6 +160,9 @@ input.code{text-transform:uppercase;letter-spacing:8px;text-align:center;font-we
 .vol .volIcon{flex:0 0 44px;height:44px;border:none;border-radius:12px;background:rgba(255,255,255,.08);color:var(--txt);font-size:22px;cursor:pointer}
 .vol input[type=range]{flex:1;width:auto;padding:0;border:none;background:transparent;box-shadow:none;height:44px;accent-color:var(--pink);cursor:pointer}
 .vol .volPct{flex:0 0 46px;text-align:right;font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums}
+.qopts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.qopt{min-height:50px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);font-size:18px;font-weight:900;cursor:pointer;font-family:inherit}
+.qopt.on{border-color:var(--pink);background:rgba(255,43,214,.18);box-shadow:0 0 14px rgba(255,43,214,.4)}
 .foot{text-align:center;color:var(--mut);font-size:12px;margin-top:20px;line-height:1.6}
 </style>
 </head>
@@ -212,11 +215,13 @@ input.code{text-transform:uppercase;letter-spacing:8px;text-align:center;font-we
       </div>
       <div class="card">
         <h3>🎁 第二步：盲投關鍵字（匿名）</h3>
-        <p class="mut" style="margin:0 0 10px;font-size:14px">輸入 2～3 個歌手、樂團、動漫或曲風。內容不會公開，只會顯示總數！</p>
+        <p class="mut" style="margin:0 0 10px;font-size:14px">最多 5 個歌手、樂團、動漫或曲風，全部選填（不投也可以）。內容不會公開，只會顯示總數！動漫建議打日文原名，例如「リゼロ」。</p>
         <div class="kw-inputs">
-          <input id="kw1" maxlength="40" placeholder="關鍵字 1（例：周杰倫）" autocomplete="off">
-          <input id="kw2" maxlength="40" placeholder="關鍵字 2（例：YOASOBI）" autocomplete="off">
-          <input id="kw3" maxlength="40" placeholder="關鍵字 3（選填）" autocomplete="off">
+          <input id="kw1" maxlength="40" placeholder="關鍵字 1（選填，例：周杰倫）" autocomplete="off">
+          <input id="kw2" maxlength="40" placeholder="關鍵字 2（選填，例：YOASOBI）" autocomplete="off">
+          <input id="kw3" maxlength="40" placeholder="關鍵字 3（選填，例：鬼滅の刃）" autocomplete="off">
+          <input id="kw4" maxlength="40" placeholder="關鍵字 4（選填）" autocomplete="off">
+          <input id="kw5" maxlength="40" placeholder="關鍵字 5（選填）" autocomplete="off">
         </div>
         <div class="row mt">
           <button class="btn pink small" id="kwSubmitBtn">📮 匿名投入</button>
@@ -232,11 +237,14 @@ input.code{text-transform:uppercase;letter-spacing:8px;text-align:center;font-we
       </div>
       <div class="card" id="hostPanel">
         <h3>🚀 房主控制</h3>
-        <button class="btn pink" id="startBtn">▶️ 開始遊戲</button>
+        <div class="mut" style="font-size:14px;margin-bottom:8px">本局題數</div>
+        <div class="qopts" id="qOpts"></div>
+        <button class="btn pink mt" id="startBtn">▶️ 開始遊戲</button>
         <p class="mut" style="font-size:13px;margin:8px 0 0">建議 3 人以上；關鍵字不足時會自動隨機補上。遊戲中請保持房主畫面開啟、勿切換 App。</p>
       </div>
       <div class="card center" id="guestPanel">
         <div class="big">⏳ 等待房主開始遊戲…</div>
+        <div class="mut mt">本局題數：<b id="qCountGuest" style="color:var(--yel)">15</b> 題</div>
       </div>
     </div>
   </div>
@@ -319,9 +327,12 @@ const PEER_OPTS = {
     { urls: 'stun:global.stun.twilio.com:3478' }
   ] }
 };
-const APP_VERSION = 'v1.4.1';
+const APP_VERSION = 'v1.5';
 document.querySelectorAll('.ver').forEach(s => s.textContent = '（版本 ' + APP_VERSION + '）');
-const TOTAL_Q = 15;
+const Q_CHOICES = [10, 15, 20, 25, 30];
+const DEFAULT_Q = 15;
+const KW_MAX = 5;
+const KW_IDS = ['#kw1', '#kw2', '#kw3', '#kw4', '#kw5'];
 const ANSWER_MS = 5000;
 const MAX_POS = 29.5;            // 試聽約 30 秒
 const RECENT_KEY = 'nsq_recent_ids';
@@ -633,7 +644,7 @@ function sendToHost(msg){
  *  房主邏輯（H）：權威狀態、計分、出題
  * ===================================================================== */
 const H = {
-  players: {}, phase: 'lobby', pools: {}, allSongs: [], questions: [], specials: {},
+  players: {}, phase: 'lobby', pools: {}, allSongs: [], questions: [], specials: {}, qCount: DEFAULT_Q,
   qi: -1, cur: null, timers: {}, lastTick: 0, lastReveal: null, started: false,
 
   init(){
@@ -670,7 +681,7 @@ const H = {
       .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
   },
   kwCount(){ return Object.values(this.players).reduce((n, p) => n + p.kws.length, 0); },
-  broadcastPlayers(){ this.broadcast({ t: 'players', players: this.playersList(), kwCount: this.kwCount() }); },
+  broadcastPlayers(){ this.broadcast({ t: 'players', players: this.playersList(), kwCount: this.kwCount(), qCount: this.qCount }); },
   clearTimers(){ for(const k in this.timers) clearTimeout(this.timers[k]); this.timers = {}; },
 
   handle(pid, msg){
@@ -694,7 +705,7 @@ const H = {
       case 'kw': {
         if(this.phase !== 'lobby' && this.phase !== 'ended') return;
         let list = Array.isArray(msg.list) ? msg.list : [];
-        list = list.map(s => String(s || '').trim().slice(0, 40)).filter(Boolean).slice(0, 3);
+        list = list.map(s => String(s || '').trim().slice(0, 40)).filter(Boolean).slice(0, KW_MAX);
         p.kws = list;
         this.sendTo(name, { t: 'kwAck', n: list.length });
         this.broadcastPlayers();
@@ -706,6 +717,12 @@ const H = {
       case 'buzz': this.onBuzz(name, msg.qi); break;
       case 'answer': this.onAnswer(name, msg.qi, Number(msg.choice), false); break;
       case 'songEnded': this.onSongEnded(msg.qi); break;
+      case 'setQ':
+        if(p.isHost && (this.phase === 'lobby' || this.phase === 'ended') && Q_CHOICES.includes(+msg.n)){
+          this.qCount = +msg.n;
+          this.broadcastPlayers();
+        }
+        break;
       case 'start': if(p.isHost) this.startGame(); break;
       case 'again': if(p.isHost) this.playAgain(); break;
     }
@@ -822,6 +839,9 @@ const H = {
       this.broadcastPlayers();
       return;
     }
+    if(this.questions.length < this.qCount){
+      this.broadcast({ t: 'notice', text: `可用的歌不夠 ${this.qCount} 首，本局改為 ${this.questions.length} 題（多投幾個關鍵字可以出更多題）` });
+    }
     for(const p of Object.values(this.players)) p.score = 0;
     this.pickSpecials();
     this.qi = -1;
@@ -880,10 +900,10 @@ const H = {
     const usedIds = new Set(), usedKeys = new Set();
     const take = src => {
       let progress = true;
-      while(chosen.length < TOTAL_Q && progress){
+      while(chosen.length < this.qCount && progress){
         progress = false;
         for(const k of kwList){
-          if(chosen.length >= TOTAL_Q) break;
+          if(chosen.length >= this.qCount) break;
           const arr = src[k];
           while(arr.length){
             const s = arr.shift();
@@ -1124,6 +1144,7 @@ const C = {
       case 'players':
         this.players = m.players || [];
         this.kwCount = m.kwCount || 0;
+        if(m.qCount){ this.qCount = m.qCount; renderQOpts(); }
         const meP = this.players.find(p => p.name === this.me);
         if(meP && this.qi >= 0 && (this.phase === 'playing' || this.phase === 'introWait')) {
           if(meP.locked !== this.locked){ this.locked = meP.locked; updateBuzz(); }
@@ -1131,10 +1152,13 @@ const C = {
         renderPlayers();
         updateKwStat();
         break;
+      case 'notice':
+        toast(m.text, 4500);
+        break;
       case 'kwAck':
         this.myKw = m.n;
         updateKwStat();
-        toast(`📮 已匿名投入 ${m.n} 個關鍵字`);
+        toast(m.n ? `📮 已匿名投入 ${m.n} 個關鍵字` : '已收回你投的關鍵字');
         break;
       case 'building':
         this.phase = 'building';
@@ -1659,14 +1683,14 @@ $('#gameReadyBtn').addEventListener('click', () => {
   if(p && p.then) p.then(done).catch(() => toast('仍無法播放，請確認手機未靜音')); else done();
 });
 function submitKw(){
-  const list = ['#kw1', '#kw2', '#kw3'].map(s => $(s).value.trim()).filter(Boolean);
-  if(!list.length){ toast('請至少輸入 1 個關鍵字（建議 2～3 個）'); return; }
-  sendToHost({ t: 'kw', list });
+  const list = KW_IDS.map(s => $(s).value.trim()).filter(Boolean);
+  if(!list.length && !C.myKw){ toast('還沒輸入關鍵字喔（全部選填，不投也可以直接等開始）'); return; }
+  sendToHost({ t: 'kw', list });   // 空的送出＝收回自己的投票
 }
 $('#kwSubmitBtn').addEventListener('click', submitKw);
-['#kw1', '#kw2', '#kw3'].forEach(s => $(s).addEventListener('keydown', e => { if(e.key === 'Enter') submitKw(); }));
+KW_IDS.forEach(s => $(s).addEventListener('keydown', e => { if(e.key === 'Enter') submitKw(); }));
 $('#kwLazyBtn').addEventListener('click', () => {
-  const inputs = ['#kw1', '#kw2', '#kw3'].map(s => $(s));
+  const inputs = KW_IDS.map(s => $(s));
   const have = new Set(inputs.map(i => i.value.trim().toLowerCase()).filter(Boolean));
   const pool = shuffle(PRESETS).filter(k => !have.has(k.toLowerCase()));
   inputs.forEach(i => { if(!i.value.trim() && pool.length) i.value = pool.shift(); });
@@ -1677,6 +1701,19 @@ $('#startBtn').addEventListener('click', () => {
   sendToHost({ t: 'start' });
 });
 $('#againBtn').addEventListener('click', () => sendToHost({ t: 'again' }));
+function renderQOpts(){
+  const n = C.qCount || DEFAULT_Q;
+  $('#qOpts').innerHTML = Q_CHOICES.map(q => `<button type="button" class="qopt${q === n ? ' on' : ''}" data-q="${q}">${q}</button>`).join('');
+  $('#qCountGuest').textContent = n;
+}
+$('#qOpts').addEventListener('click', e => {
+  const b = e.target.closest('.qopt');
+  if(!b || !net.isHost) return;
+  C.qCount = +b.dataset.q;
+  renderQOpts();
+  sendToHost({ t: 'setQ', n: C.qCount });
+});
+renderQOpts();
 $('#copyLinkBtn').addEventListener('click', async () => {
   const link = location.href.split('?')[0].split('#')[0] + '?room=' + net.room;
   try{ await navigator.clipboard.writeText(link); toast('已複製邀請連結！'); }
