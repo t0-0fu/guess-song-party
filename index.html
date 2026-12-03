@@ -187,7 +187,7 @@ input.code{text-transform:uppercase;letter-spacing:8px;text-align:center;font-we
       <button class="btn" id="joinBtn">🚪 加入房間</button>
       <div class="msg" id="homeMsg"></div>
     </div>
-    <p class="foot">玩法：每題播放 iTunes 官方 30 秒試聽，搶答後 5 秒內四選一。<br>答對 +100、答錯/超時 −50 並鎖定本題，其他人可以補槍！</p>
+    <p class="foot">玩法：每題播放 iTunes 官方 30 秒試聽，搶答後 5 秒內四選一。<br>答對 +100、答錯/超時 −50 並鎖定本題，其他人可以補槍！<br><span class="ver"></span></p>
   </div>
 </section>
 
@@ -208,7 +208,7 @@ input.code{text-transform:uppercase;letter-spacing:8px;text-align:center;font-we
         <button class="btn grn" id="readyBtn">✅ 準備就緒（啟用音效）</button>
         <div class="ready-ok hidden" id="readyOk">🎧 音效已啟用，你已準備就緒！</div>
         <div class="vol mt"><button class="volIcon" type="button">🔉</button><input type="range" class="volRange" min="0" max="100" step="1" aria-label="音量"><span class="volPct"></span></div>
-        <p class="mut" style="font-size:13px;margin:8px 0 0">手機請關閉靜音模式。音量可隨時在這裡或遊戲畫面調整。</p>
+        <p class="mut" style="font-size:13px;margin:8px 0 0">手機請關閉靜音模式。音量可隨時在這裡或遊戲畫面調整。<span class="ver"></span></p>
       </div>
       <div class="card">
         <h3>🎁 第二步：盲投關鍵字（匿名）</h3>
@@ -319,6 +319,8 @@ const PEER_OPTS = {
     { urls: 'stun:global.stun.twilio.com:3478' }
   ] }
 };
+const APP_VERSION = 'v1.2';
+document.querySelectorAll('.ver').forEach(s => s.textContent = '（版本 ' + APP_VERSION + '）');
 const TOTAL_Q = 15;
 const ANSWER_MS = 5000;
 const MAX_POS = 29.5;            // 試聽約 30 秒
@@ -435,24 +437,22 @@ function initSfx(){
   }catch(e){}
 }
 /* ---------- 音量控制 ----------
- * 一般瀏覽器：直接設定 audio.volume。
- * iOS Safari：audio.volume 是唯讀（永遠 1），改把同一個 audio 元素接到 WebAudio 的 GainNode 調整。
+ * 音樂一律把同一個 audio 元素接到 WebAudio 的 GainNode 調整音量。
+ * 原因：iOS Safari 會忽略 audio.volume（有些版本讀回來還是你設的值，但實際不生效），
+ * 只有 GainNode 能在 iPhone 上真正調小聲。沒有 WebAudio 的瀏覽器才退回 audio.volume。
  * iTunes 試聽檔有回傳 Access-Control-Allow-Origin: *，所以 crossorigin="anonymous" 可以正常播放。 */
 const VOL_KEY = 'nsq_volume';
 let VOL = 0.5;
 let lastVol = 0.5;
 let gainNode = null, mediaSrc = null;
-const VOLUME_SETTABLE = (() => {
-  try{ audio.volume = 0.5; const ok = Math.abs(audio.volume - 0.5) < 0.01; audio.volume = 1; return ok; }
-  catch(e){ return true; }
-})();
 try{
   const v = parseFloat(localStorage.getItem(VOL_KEY));
   if(!isNaN(v)) VOL = Math.min(1, Math.max(0, v));
 }catch(e){}
 if(VOL > 0) lastVol = VOL;
 function setupGainRouting(){
-  if(VOLUME_SETTABLE || mediaSrc || !actx) return;
+  initSfx();
+  if(mediaSrc || !actx) return;
   try{
     mediaSrc = actx.createMediaElementSource(audio);
     gainNode = actx.createGain();
@@ -462,8 +462,12 @@ function setupGainRouting(){
 }
 function applyVolume(){
   try{
-    if(gainNode) gainNode.gain.value = VOL;
-    if(VOLUME_SETTABLE) audio.volume = VOL;
+    if(gainNode){
+      gainNode.gain.value = VOL;
+      audio.volume = 1;          // 只用 GainNode 控制，避免兩層相乘
+    }else{
+      audio.volume = VOL;        // 沒有 WebAudio 時的備案
+    }
   }catch(e){}
   const pct = Math.round(VOL * 100);
   const icon = VOL === 0 ? '🔇' : VOL < 0.4 ? '🔈' : VOL < 0.75 ? '🔉' : '🔊';
@@ -1196,7 +1200,9 @@ const C = {
 
 /* ---------- 播放控制（只改同一個 audio 的 src） ---------- */
 function startPlayback(pos, rate){
-  try{ if(actx && actx.state === 'suspended') actx.resume(); }catch(e){}
+  try{ if(actx && actx.state !== 'running' && actx.state !== 'closed') actx.resume(); }catch(e){}
+  // 音樂走 WebAudio 時，若 AudioContext 沒在跑會變成無聲：提示玩家點一下恢復
+  setTimeout(() => { if(gainNode && actx && actx.state !== 'running' && !audio.paused) showResumeAudio(); }, 800);
   const go = () => {
     try{
       audio.defaultPlaybackRate = rate;
@@ -1610,7 +1616,8 @@ $('#nameInput').addEventListener('keydown', e => { if(e.key === 'Enter'){ if($('
 $('#readyBtn').addEventListener('click', unlockAudio);
 $('#gameReadyBtn').addEventListener('click', () => {
   if(!C.audioReady){ unlockAudio(); return; }
-  initSfx();
+  setupGainRouting();
+  try{ if(actx) actx.resume(); }catch(e){}
   const p = audio.play();
   const done = () => $('#gameUnlock').classList.add('hidden');
   if(p && p.then) p.then(done).catch(() => toast('仍無法播放，請確認手機未靜音')); else done();
@@ -1640,11 +1647,11 @@ $('#copyLinkBtn').addEventListener('click', async () => {
   catch(e){ toast('房號：' + net.room + '（請手動分享）', 3500); }
 });
 document.querySelectorAll('.volRange').forEach(r => {
-  r.addEventListener('input', () => setVolume(+r.value / 100));
+  r.addEventListener('input', () => { setupGainRouting(); setVolume(+r.value / 100); });
   r.addEventListener('keydown', e => e.stopPropagation());
 });
 document.querySelectorAll('.volIcon').forEach(b => b.addEventListener('click', () => {
-  initSfx();
+  setupGainRouting();
   setVolume(VOL > 0 ? 0 : (lastVol || 0.5));
 }));
 applyVolume();
