@@ -319,7 +319,7 @@ const PEER_OPTS = {
     { urls: 'stun:global.stun.twilio.com:3478' }
   ] }
 };
-const APP_VERSION = 'v1.4';
+const APP_VERSION = 'v1.4.1';
 document.querySelectorAll('.ver').forEach(s => s.textContent = '（版本 ' + APP_VERSION + '）');
 const TOTAL_Q = 15;
 const ANSWER_MS = 5000;
@@ -799,14 +799,9 @@ const H = {
         if(!seen.has(key)){ seen.add(key); kws.push(k); }
       }
     }
-    if(kws.length < 3){
-      for(const k of shuffle(PRESETS)){
-        if(kws.length >= 6) break;
-        if(!seen.has(k.toLowerCase())){ seen.add(k.toLowerCase()); kws.push(k); }
-      }
-    }
-    // 網站加碼：額外隨機抽 1～3 組玩家沒投過的歌手或動畫
-    const bonusN = 1 + Math.floor(Math.random() * 3);
+    // 網站加碼：額外隨機抽 1～3 部動畫；玩家投的少於 3 組時，再多補動畫湊到至少 6 組
+    let bonusN = 1 + Math.floor(Math.random() * 3);
+    if(kws.length < 3) bonusN = Math.max(bonusN, 6 - kws.length);
     const bonus = [];
     for(const k of shuffle(SURPRISE)){
       if(bonus.length >= bonusN) break;
