@@ -156,13 +156,17 @@ input.code{text-transform:uppercase;letter-spacing:8px;text-align:center;font-we
 .flash-bad{animation:flashB .6s}
 @keyframes flashG{0%{box-shadow:inset 0 0 0 9999px rgba(61,255,154,.25)}100%{box-shadow:inset 0 0 0 9999px transparent}}
 @keyframes flashB{0%{box-shadow:inset 0 0 0 9999px rgba(255,77,109,.25)}100%{box-shadow:inset 0 0 0 9999px transparent}}
+.vol{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.vol .volIcon{flex:0 0 44px;height:44px;border:none;border-radius:12px;background:rgba(255,255,255,.08);color:var(--txt);font-size:22px;cursor:pointer}
+.vol input[type=range]{flex:1;width:auto;padding:0;border:none;background:transparent;box-shadow:none;height:44px;accent-color:var(--pink);cursor:pointer}
+.vol .volPct{flex:0 0 46px;text-align:right;font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums}
 .foot{text-align:center;color:var(--mut);font-size:12px;margin-top:20px;line-height:1.6}
 </style>
 </head>
 <body>
 
 <!-- 全域唯一的 audio 元素（iOS 相容：只改 src，不 new Audio()） -->
-<audio id="player" preload="auto" playsinline webkit-playsinline></audio>
+<audio id="player" preload="auto" playsinline webkit-playsinline crossorigin="anonymous"></audio>
 
 <div id="toast"></div>
 <div id="banner" class="hidden"></div>
@@ -203,7 +207,8 @@ input.code{text-transform:uppercase;letter-spacing:8px;text-align:center;font-we
         <h3>🔊 第一步：啟用音效</h3>
         <button class="btn grn" id="readyBtn">✅ 準備就緒（啟用音效）</button>
         <div class="ready-ok hidden" id="readyOk">🎧 音效已啟用，你已準備就緒！</div>
-        <p class="mut" style="font-size:13px;margin:8px 0 0">手機請關閉靜音模式並調高音量。</p>
+        <div class="vol mt"><button class="volIcon" type="button">🔉</button><input type="range" class="volRange" min="0" max="100" step="1" aria-label="音量"><span class="volPct"></span></div>
+        <p class="mut" style="font-size:13px;margin:8px 0 0">手機請關閉靜音模式。音量可隨時在這裡或遊戲畫面調整。</p>
       </div>
       <div class="card">
         <h3>🎁 第二步：盲投關鍵字（匿名）</h3>
@@ -253,6 +258,7 @@ input.code{text-transform:uppercase;letter-spacing:8px;text-align:center;font-we
         <div id="badges" style="display:flex;gap:6px;flex-wrap:wrap"></div>
         <div class="roomtag" id="gameRoomTag"></div>
       </div>
+      <div class="vol" style="margin-bottom:12px"><button class="volIcon" type="button">🔉</button><input type="range" class="volRange" min="0" max="100" step="1" aria-label="音量"><span class="volPct"></span></div>
       <div class="double-banner hidden" id="doubleBanner">🔥 尾聲加倍！本題分數 ×2 🔥</div>
       <div class="card">
         <div class="status" id="status"></div>
@@ -428,15 +434,59 @@ function initSfx(){
     if(actx && actx.state === 'suspended') actx.resume();
   }catch(e){}
 }
+/* ---------- 音量控制 ----------
+ * 一般瀏覽器：直接設定 audio.volume。
+ * iOS Safari：audio.volume 是唯讀（永遠 1），改把同一個 audio 元素接到 WebAudio 的 GainNode 調整。
+ * iTunes 試聽檔有回傳 Access-Control-Allow-Origin: *，所以 crossorigin="anonymous" 可以正常播放。 */
+const VOL_KEY = 'nsq_volume';
+let VOL = 0.5;
+let lastVol = 0.5;
+let gainNode = null, mediaSrc = null;
+const VOLUME_SETTABLE = (() => {
+  try{ audio.volume = 0.5; const ok = Math.abs(audio.volume - 0.5) < 0.01; audio.volume = 1; return ok; }
+  catch(e){ return true; }
+})();
+try{
+  const v = parseFloat(localStorage.getItem(VOL_KEY));
+  if(!isNaN(v)) VOL = Math.min(1, Math.max(0, v));
+}catch(e){}
+if(VOL > 0) lastVol = VOL;
+function setupGainRouting(){
+  if(VOLUME_SETTABLE || mediaSrc || !actx) return;
+  try{
+    mediaSrc = actx.createMediaElementSource(audio);
+    gainNode = actx.createGain();
+    mediaSrc.connect(gainNode);
+    gainNode.connect(actx.destination);
+  }catch(e){ console.warn('GainNode 設定失敗', e); }
+}
+function applyVolume(){
+  try{
+    if(gainNode) gainNode.gain.value = VOL;
+    if(VOLUME_SETTABLE) audio.volume = VOL;
+  }catch(e){}
+  const pct = Math.round(VOL * 100);
+  const icon = VOL === 0 ? '🔇' : VOL < 0.4 ? '🔈' : VOL < 0.75 ? '🔉' : '🔊';
+  document.querySelectorAll('.volRange').forEach(r => { if(+r.value !== pct) r.value = pct; });
+  document.querySelectorAll('.volPct').forEach(s => s.textContent = pct + '%');
+  document.querySelectorAll('.volIcon').forEach(b => b.textContent = icon);
+}
+function setVolume(v){
+  VOL = Math.min(1, Math.max(0, v));
+  if(VOL > 0) lastVol = VOL;
+  try{ localStorage.setItem(VOL_KEY, String(VOL)); }catch(e){}
+  applyVolume();
+}
 function beep(freq, dur, type, vol, delay){
-  if(!actx) return;
+  if(!actx || VOL <= 0) return;
+  vol = (vol || 0.15) * VOL;
   try{
     const t = actx.currentTime + (delay || 0);
     const o = actx.createOscillator();
     const g = actx.createGain();
     o.type = type || 'sine';
     o.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(vol || 0.15, t);
+    g.gain.setValueAtTime(vol, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(actx.destination);
     o.start(t); o.stop(t + dur + 0.03);
@@ -1146,6 +1196,7 @@ const C = {
 
 /* ---------- 播放控制（只改同一個 audio 的 src） ---------- */
 function startPlayback(pos, rate){
+  try{ if(actx && actx.state === 'suspended') actx.resume(); }catch(e){}
   const go = () => {
     try{
       audio.defaultPlaybackRate = rate;
@@ -1183,6 +1234,8 @@ audio.addEventListener('ended', () => {
 
 function unlockAudio(){
   initSfx();
+  setupGainRouting();
+  applyVolume();
   try{
     audio.src = SILENT;
     audio.muted = false;
@@ -1586,6 +1639,15 @@ $('#copyLinkBtn').addEventListener('click', async () => {
   try{ await navigator.clipboard.writeText(link); toast('已複製邀請連結！'); }
   catch(e){ toast('房號：' + net.room + '（請手動分享）', 3500); }
 });
+document.querySelectorAll('.volRange').forEach(r => {
+  r.addEventListener('input', () => setVolume(+r.value / 100));
+  r.addEventListener('keydown', e => e.stopPropagation());
+});
+document.querySelectorAll('.volIcon').forEach(b => b.addEventListener('click', () => {
+  initSfx();
+  setVolume(VOL > 0 ? 0 : (lastVol || 0.5));
+}));
+applyVolume();
 const buzzBtn = $('#buzzBtn');
 buzzBtn.addEventListener('pointerdown', e => { e.preventDefault(); C.buzz(); buzzBtn.blur(); });
 buzzBtn.addEventListener('click', e => { e.preventDefault(); });
