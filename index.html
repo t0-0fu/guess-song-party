@@ -250,17 +250,24 @@ button.pk:active{transform:scale(.95)}
 .wheel{width:100%;height:100%;border-radius:50%;border:4px solid #fff;background:conic-gradient(#ff2bd6 0 120deg,#8b5cff 120deg 240deg,#ff7a3d 240deg 360deg);position:relative;box-shadow:0 0 26px rgba(255,43,214,.6);transition:transform 1.2s cubic-bezier(.15,.8,.2,1)}
 .wheel i{position:absolute;left:50%;top:50%;font-style:normal;font-size:28px;width:36px;height:36px;margin:-18px;display:flex;align-items:center;justify-content:center}
 .wheelbox::before{content:"▼";position:absolute;top:-15px;left:50%;transform:translateX(-50%);z-index:2;color:#fff;font-size:20px}
-.taunts{display:flex;gap:6px;margin-top:12px;min-height:46px}
+.taunts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;min-height:46px}
 .taunts.off{visibility:hidden}
-.taunts button{flex:1 1 auto;min-height:46px;padding:4px 6px;border-radius:14px;border:1px solid var(--line);background:rgba(20,10,45,.75);font-size:14px;font-weight:800;cursor:pointer}
+.taunts button{flex:1 1 auto;min-width:46px;max-width:calc(50% - 3px);min-height:46px;padding:4px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:14px;border:1px solid var(--line);background:rgba(20,10,45,.75);font-size:14px;font-weight:800;cursor:pointer}
 .taunts button:disabled{opacity:.35}
+.taunts .dmedit{flex:0 0 46px;padding:0;background:none;border-style:dashed;color:var(--mut)}
+.taunts .dmedit.solo{flex:0 0 auto;padding:4px 14px;font-size:13px}
+@media(max-width:560px){.taunts button{font-size:13px;padding:4px 3px}}
+.dmins{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#dmModal{position:fixed;inset:0;z-index:85;padding:calc(14px + env(safe-area-inset-top)) 14px 14px;background:rgba(4,2,10,.72);overflow:auto}
+#dmModal .card{max-width:440px;margin:0 auto;background:#160a2c;border-color:var(--cyan)}
 .kbd{text-align:center;color:var(--mut);font-size:13px;margin-top:8px}
 @media(hover:none){.kbd{display:none}}
 
 /* 彈幕、干擾警告 */
 #dm{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
 .dmi{position:absolute;left:100%;display:flex;align-items:center;gap:8px;white-space:nowrap;padding:5px 14px 5px 5px;border-radius:99px;background:rgba(7,4,15,.78);border:1px solid var(--cyan);font-weight:900;font-size:19px;animation:fly 5s linear forwards}
-.dmi .av{--s:32px}
+.dmi .av{--s:32px;flex:0 0 auto}
+.dmi span:last-child{max-width:70vw;overflow:hidden;text-overflow:ellipsis}
 @keyframes fly{to{transform:translateX(calc(-100vw - 100%))}}
 #jamAlert{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:20px;background:radial-gradient(circle,transparent 40%,rgba(255,40,80,.45))}
 #jamAlert div{background:#2b0614;border:3px solid var(--red);border-radius:20px;padding:20px 24px;text-align:center;font-weight:900;font-size:clamp(20px,5.6vw,30px);animation:pop .25s,shake .2s linear 4}
@@ -343,6 +350,11 @@ button.pk:active{transform:scale(.95)}
           <input type="file" id="avFile" accept="image/*" class="hidden">
         </div>
         <div class="avgrid" id="avGrid"></div>
+      </div>
+      <div class="card">
+        <h3>💬 自訂常用彈幕</h3>
+        <p class="mut small-t" style="margin:0 0 10px">遊戲中點一下就會飄過大家的螢幕。每格最多 12 個字，自動儲存，下次開網頁會幫你帶入。</p>
+        <div class="dmins"></div>
       </div>
       <div class="card">
         <h3>🎁 盲投關鍵字（匿名）</h3>
@@ -440,6 +452,15 @@ button.pk:active{transform:scale(.95)}
     <div class="card"><h3>🎼 本場歌單回顧</h3><ul class="songs" id="songList"></ul></div>
   </div>
 </section>
+
+<div id="dmModal" class="hidden" role="dialog" aria-modal="true" aria-label="自訂常用彈幕">
+  <div class="card">
+    <h3>💬 自訂常用彈幕</h3>
+    <p class="mut small-t" style="margin:0 0 10px">每格最多 12 個字，自動儲存。遊戲不會暫停喔！</p>
+    <div class="dmins"></div>
+    <button type="button" class="btn small mt" id="dmDone">完成</button>
+  </div>
+</div>
 
 <script>
 'use strict';
@@ -571,7 +592,7 @@ const PEER_OPTS = {
     { urls: 'stun:global.stun.twilio.com:3478' }
   ] }
 };
-const APP_VERSION = 'v2.1';
+const APP_VERSION = 'v2.2';
 const Q_CHOICES = [10, 15, 20, 25, 30];
 const DEFAULT_Q = 15;
 const KW_MAX = 5;
@@ -703,6 +724,7 @@ function showBanner(text){ const b = $('#banner'); b.textContent = text; b.class
 function hideBanner(){ $('#banner').classList.add('hidden'); }
 function show(id){
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  if(id !== 'game') $('#dmModal').classList.add('hidden');
   window.scrollTo(0, 0);
 }
 function setHomeMsg(t){ $('#homeMsg').textContent = t || ''; }
@@ -711,7 +733,17 @@ const RACE_MS = 20000;            // 全員競速每題限時
 const PRE_X2_MS = 4000;           // 播歌前盲押 2x
 const PRE_ALLIN_MS = 8000;        // 尾盤 All-in
 const WHEEL_SPIN_MS = 1300;       // 輪盤轉動演出
-const TAUNTS = ['？', '這首超熟', '手速鬼', '誰塞的', '別搞我'];
+const DM_SLOTS = 5;               // 自訂彈幕格數
+const DM_MAX = 12;                // 每格字數上限
+const DM_KEY = 'nsq_dm';
+/* 彈幕文字清理：壓成單行，拿掉控制字元與會讓文字反轉的字元，最多 12 字（表情符號算 1 字）。
+ * 送出端、房主端、顯示端都會跑一次；沒有看得見的字就回傳空字串 */
+function cleanDm(v){
+  if(typeof v !== 'string') return '';
+  const t = v.slice(0, 200).replace(/\s+/g, ' ').replace(/[\p{Cc}\p{Cs}\u061C\u200B\u200E\u200F\u2028-\u202E\u2060-\u206F\uFEFF]/gu, '').replace(/(\p{M}{2})\p{M}+/gu, '$1').trim();
+  const out = Array.from(t).slice(0, DM_MAX).join('').trim();
+  return /[^\p{C}\p{Z}\p{M}\u115F\u1160\u3164\uFFA0\u2800]/u.test(out) ? out : '';
+}
 const EMOJIS = ['🦊','🐼','🐸','🐯','🦄','🐙','🐧','🐶','🐱','👽','🤖','👻','🎧','🎸','🎤','🍜'];
 const WHEELS = {
   intro: { icon: '⚡', name: '極速前奏', desc: '只播 2 秒就靜音，拚第一直覺！' },
@@ -1105,7 +1137,7 @@ const H = {
       case 'answer': this.onAnswer(name, msg.qi, Number(msg.choice)); break;
       case 'follow': this.onFollow(name, msg.qi, String(msg.target)); break;
       case 'jam': this.onJam(name, String(msg.target)); break;
-      case 'dm': this.onTaunt(p, Number(msg.i)); break;
+      case 'dm': this.onTaunt(p, cleanDm(msg.text)); break;
       case 'songEnded':
         if(p.isHost && msg.qi === this.qi && this.phase === 'playing' && this.cur && this.cur.pos > 5 && this.rules.mode === 'buzz') this.reveal(null);
         break;
@@ -1643,12 +1675,12 @@ const H = {
     this.players[name].stats.jams++;
     this.sendTo(name, { t: 'jamOk', target });
   },
-  onTaunt(p, i){
+  onTaunt(p, text){
     const now = Date.now();
-    if(!TAUNTS[i] || now - p.lastDm < 1900 || !(this.phase === 'playing' || this.phase === 'reveal')) return;
+    if(!text || now - p.lastDm < 1900 || !(this.phase === 'playing' || this.phase === 'reveal')) return;
     p.lastDm = now;
     p.stats.dm++;
-    this.broadcast({ t: 'dm', name: p.name, i });
+    this.broadcast({ t: 'dm', name: p.name, text });
   },
 
   /* ---------- 結算 ---------- */
@@ -2181,23 +2213,79 @@ function updateTaunts(){
   const ok = C.phase === 'reveal' || (C.phase === 'playing' && (C.q.mode === 'race' || C.locked));
   $('#taunts').classList.toggle('off', !ok);
 }
-function sendTaunt(i){
+/* 彈幕列：只列出有填的；全部留空時只留一顆設定鈕 */
+let myDms = [];
+function loadDms(){
+  let a = null;
+  try{ a = JSON.parse(localStorage.getItem(DM_KEY)); }catch(e){}
+  myDms = Array.from({ length: DM_SLOTS }, (_, i) => cleanDm(Array.isArray(a) ? a[i] : ''));
+}
+function renderTaunts(){
+  const bar = $('#taunts'), list = myDms.filter(Boolean), cooling = Date.now() < C.dmUntil;
+  bar.textContent = '';
+  for(const t of list){
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'dmb'; b.textContent = t; b.title = t; b.disabled = cooling;
+    b.addEventListener('click', () => sendTaunt(t));
+    bar.appendChild(b);
+  }
+  const e = document.createElement('button');
+  e.type = 'button';
+  e.className = 'dmedit' + (list.length ? '' : ' solo');
+  e.textContent = list.length ? '✏️' : '✏️ 設定彈幕';
+  e.setAttribute('aria-label', '設定彈幕');
+  e.addEventListener('click', () => $('#dmModal').classList.remove('hidden'));
+  bar.appendChild(e);
+}
+function initDms(){
+  loadDms();
+  const boxes = [...document.querySelectorAll('.dmins')];
+  boxes.forEach(box => {
+    for(let i = 0; i < DM_SLOTS; i++){
+      const el = document.createElement('input');
+      el.type = 'text'; el.autocomplete = 'off'; el.dataset.slot = i; el.value = myDms[i];
+      el.placeholder = `自訂常用詞 ${i + 1}（留空不顯示）`;
+      const save = () => {                       // 大廳與遊戲中兩處輸入框共用同一份資料
+        myDms[i] = cleanDm(el.value);
+        try{ localStorage.setItem(DM_KEY, JSON.stringify(myDms)); }catch(e){}
+        document.querySelectorAll(`.dmins input[data-slot="${i}"]`).forEach(o => { if(o !== el) o.value = myDms[i]; });
+        renderTaunts();
+      };
+      // 注音／日文輸入法選字中不截字，選完才限制 12 字
+      const limit = () => { const a = Array.from(el.value); if(a.length > DM_MAX) el.value = a.slice(0, DM_MAX).join(''); save(); };
+      el.addEventListener('input', e => { if(!e.isComposing) limit(); });
+      el.addEventListener('compositionend', limit);
+      el.addEventListener('blur', () => { limit(); el.value = myDms[i]; });
+      el.addEventListener('keydown', e => { if(e.key === 'Enter' && !e.isComposing) el.blur(); });
+      box.appendChild(el);
+    }
+  });
+  const close = () => { if(document.activeElement) document.activeElement.blur(); $('#dmModal').classList.add('hidden'); };
+  $('#dmDone').addEventListener('click', close);
+  $('#dmModal').addEventListener('click', e => { if(e.target.id === 'dmModal') close(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') close(); });
+  renderTaunts();
+}
+function sendTaunt(text){
   if(Date.now() < C.dmUntil || $('#taunts').classList.contains('off')) return;
   C.dmUntil = Date.now() + 2000;
-  sendToHost({ t: 'dm', i });
-  const bs = document.querySelectorAll('#taunts button');
-  bs.forEach(b => { b.disabled = true; });
-  setTimeout(() => bs.forEach(b => { b.disabled = false; }), 2000);
+  sendToHost({ t: 'dm', text });
+  renderTaunts();
+  setTimeout(renderTaunts, 2020);
 }
 let dmLane = 0;
 function flyTaunt(m){
-  if(!TAUNTS[m.i] || !$('#game').classList.contains('active')) return;
+  const text = cleanDm(m.text);
+  if(!text || !$('#game').classList.contains('active')) return;
   const box = $('#dm');
   if(box.children.length > 24) box.firstChild.remove();
   const d = document.createElement('div');
   d.className = 'dmi';
   d.style.top = (14 + (dmLane++ % 6) * 7) + '%';
-  d.innerHTML = avHtml(m.name) + `<span>${esc(TAUNTS[m.i])}</span>`;
+  d.innerHTML = avHtml(m.name);
+  const sp = document.createElement('span');
+  sp.textContent = text;                         // 一律當純文字，不解析 HTML
+  d.appendChild(sp);
   d.addEventListener('animationend', e => { if(e.target === d) d.remove(); });
   box.appendChild(d);
 }
@@ -2570,12 +2658,11 @@ $('#revealBox').addEventListener('click', e => {
   if(!b || Date.now() - C.revealAt < 600) return;     // 剛揭曉時忽略點擊，避免搶答手勢誤觸
   sendToHost({ t: 'jam', target: b.dataset.jam });
 });
-$('#taunts').innerHTML = TAUNTS.map((t, i) => `<button type="button" data-dm="${i}">${t}</button>`).join('');
-$('#taunts').addEventListener('click', e => { const b = e.target.closest('button'); if(b) sendTaunt(+b.dataset.dm); });
+initDms();
 document.addEventListener('keydown', e => {
   if(e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if(e.target && e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
-  if($('#game').classList.contains('active') && /^[1-4]$/.test(e.key)) C.answer(+e.key - 1);
+  if($('#game').classList.contains('active') && $('#dmModal').classList.contains('hidden') && /^[1-4]$/.test(e.key)) C.answer(+e.key - 1);
 });
 
 /* 初始化：帶入暱稱、頭像、房號（?room=ABCD 或上次的房間） */
