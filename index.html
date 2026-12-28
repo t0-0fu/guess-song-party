@@ -1121,7 +1121,7 @@ function aceResults(results){
     seen.add(k);
     (plain ? good : rest).push(song);
   }
-  return good.concat(rest).slice(0, 200);
+  return good.concat(rest).slice(0, 400);
 }
 /* 房主端會重新檢查玩家送來的歌：只接受 Apple 的試聽檔與封面網址 */
 const CLIP_ID_RE = /^[a-z0-9]{8,24}$/;
