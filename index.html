@@ -727,7 +727,7 @@ const PEER_OPTS = {
     { urls: 'stun:global.stun.twilio.com:3478' }
   ] }
 };
-const APP_VERSION = 'v2.11';
+const APP_VERSION = 'v2.12';
 const Q_CHOICES = [10, 15, 20, 25, 30];
 const DEFAULT_Q = 15;
 const KW_MAX = 5;
@@ -1231,16 +1231,28 @@ function mergeSongs(a, b){
 }
 
 /* ---------- 純樂器／伴奏版搜尋 ----------
- * 用「歌名＋piano / music box / instrumental / off vocal」搜尋，再嚴格比對：
- * 必須是伴奏類版本、歌名就是原曲，且短歌名要能對上原唱，否則視為查無結果（退回原曲）。 */
-const INST_RE = /piano|ピアノ|鋼琴|钢琴|オルゴール|music\s*box|音樂盒|instrumental|インスト|off[\s-]?vocal|オフ・?ボーカル|カラオケ|karaoke|伴奏|演奏/i;
+ * 官方伴奏多半和原曲收在同一張專輯，所以先翻專輯，再用「歌名＋歌手」找，最後才用「歌名＋piano 之類」找別人做的版本。
+ * 比對要嚴格：必須是伴奏類版本、歌名就是原曲，且短歌名要能對上原唱，否則視為查無結果（退回原曲）。 */
+const INST_RE = /piano|ピアノ|鋼琴|钢琴|オルゴール|music\s*box|音樂盒|音乐盒|instrumental|\binst\b|インスト|off[\s-]?vocal|vocal[\s-]?off|(without|less|no)[\s-]vocals?|オフ・?ボーカル|カラオケ|karaoke|backing\s*track|minus\s*one|伴奏|演奏|純音樂|纯音乐|無人聲|无人声/i;
 const INST_BAD_RE = /remix|\blive\b|歌ってみた|弾き語り|ガイドメロ|vocal\s*(ver|cover)|acoustic\s*cover/i;
-const INST_SUFFIX = ['piano', 'music box', 'instrumental', 'off vocal'];
-function matchInstrumental(results, song){
-  const artists = String(song.artist).split(/[,、&＆\/]|feat\.?/i).map(kwNorm).filter(a => a.length >= 2);
+const INST_TAIL_RE = /[\s\-–—:：]*(instrumental|inst\.?|off[\s-]?vocal|karaoke|カラオケ|オフ・?ボーカル|純音樂|纯音乐|伴奏)\s*(ver\.?|version|track|版)?\s*$/i;
+const INST_CHOIR_RE = /和聲|和声|合聲|合声|chorus|コーラス|harmony|guide/i;      // 還留著合音的伴奏：有更乾淨的就不選
+const INST_COVER_RE = /piano|ピアノ|鋼琴|钢琴|オルゴール|music\s*box|音樂盒|音乐盒|カラオケ|karaoke|演奏|cover|カバー|翻奏|原曲/i;
+const INST_TOY_RE = /piano|ピアノ|鋼琴|钢琴|オルゴール|music\s*box|音樂盒|音乐盒/i;
+function songArtists(song){ return String(song.artist).split(/[,、&＆\/]|\bfeat\.?|\bft\.|×/i).map(kwNorm).filter(a => a.length >= 2); }
+function isInstOf(name, key){
+  return [name, name.replace(/[~～〜].*$/, ''), name.replace(INST_TAIL_RE, '')].some(n => n.trim() && titleKey(n) === key);
+}
+/* 同歌手的官方伴奏：沒有合音的優先，再挑長度最接近原曲的 */
+function bestInst(list, ms){
+  const cost = r => (INST_CHOIR_RE.test(r.trackName) ? 1e6 : 0) + (ms && r.trackTimeMillis ? Math.abs(r.trackTimeMillis - ms) : 0);
+  return list.slice().sort((a, b) => cost(a) - cost(b))[0] || null;
+}
+function matchInstrumental(results, song, ms){
+  const artists = songArtists(song);
   const cjk = /[^\x00-\x7F]/.test(song.key);
   const longTitle = cjk ? song.key.length >= 3 : song.key.length >= 10;
-  const good = [], ok = [];
+  const official = [], good = [], ok = [];
   for(const r of results){
     if(!r || !r.previewUrl || !r.trackName || r.trackId === song.id) continue;
     const all = [r.trackName, r.artistName, r.collectionName].join(' ');
@@ -1248,24 +1260,52 @@ function matchInstrumental(results, song){
     // 原唱收錄在鋼琴選輯裡的「有人聲版」：歌名本身沒寫伴奏就不算
     const sameArtist = artists.some(a => kwNorm(r.artistName).includes(a));
     if(sameArtist && !INST_RE.test(r.trackName)) continue;
-    // 只有專輯名稱提到伴奏、歌名與演出者都沒提到時，要求專輯名明確是樂器合輯
-    if(titleKey(r.trackName.replace(/[~～〜].*$/, '')) !== song.key) continue;
-    if(sameArtist || artists.some(a => kwNorm(all).includes(a))) good.push(r);
-    else if(longTitle) ok.push(r);
+    if(!isInstOf(r.trackName, song.key)) continue;
+    if(sameArtist) official.push(r);
+    else if(artists.some(a => kwNorm(all).includes(a))) good.push(r);
+    // 沒寫到原唱的：別人的「歌名 (Instrumental)」多半是同名的另一首歌；翻奏則長度要跟原曲差不多
+    else if(longTitle && INST_COVER_RE.test(all) && !(ms && Math.abs((r.trackTimeMillis || 0) - ms) > ms * 0.12)) ok.push(r);
   }
+  if(official.length) return bestInst(official, ms);
   const pool = (good.length ? good : ok).slice(0, 5);
   return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
 }
+/* 從原曲的專輯裡挑伴奏：歌名對得上，或歌名寫法不同但長度幾乎一模一樣 */
+function albumInst(tracks, me, song){
+  const list = tracks.filter(r => r && r.previewUrl && r.trackName && r.trackId !== song.id && INST_RE.test(r.trackName) && !INST_BAD_RE.test(r.trackName));
+  const named = list.filter(r => isInstOf(r.trackName, song.key) || isInstOf(r.trackName, titleKey(me.trackName)));
+  return bestInst(named.length ? named : list.filter(r => me.trackTimeMillis && Math.abs(r.trackTimeMillis - me.trackTimeMillis) <= 60), me.trackTimeMillis);
+}
 async function findInstrumental(song, alive, quick){
-  const head = shuffle(INST_SUFFIX.slice(0, 2));
   const country = KANA_RE.test(song.title + song.artist) || jpKeyword(song.kw) || /日本|j-pop|anime|動畫|アニメ/i.test(song.genre) ? 'JP' : 'TW';
-  for(const suf of head.concat(INST_SUFFIX.slice(2))){
-    if(!alive()) return null;
-    const hit = matchInstrumental(await itunesSearch(song.clean + ' ' + suf, country), song);
-    if(hit) return hit;
-    await sleep(quick ? 300 : 3200);              // iTunes 約每分鐘 20 次上限，慢慢查
+  const stores = country === 'JP' ? ['JP', 'TW'] : ['TW', 'JP'], wait = () => sleep(quick ? 150 : 3200);   // iTunes 約每分鐘 20 次上限，背景找的時候慢慢查
+  let ms = song.ms || 0;
+  const album = async () => {
+    for(const c of stores){
+      const me = song.id > 0 && (await itunesLookup(song.id, c))[0];
+      if(!alive()) return null;
+      await wait();
+      if(!me || !me.collectionId) continue;                   // 這個地區沒有這首，換另一區
+      ms = me.trackTimeMillis || ms;
+      return albumInst(await itunesLookup(me.collectionId, c, true), me, song);
+    }
+    return null;
+  };
+  const search = (term, c) => async () => matchInstrumental(await itunesSearch(term, c, 50), song, ms);
+  const who = String(song.artist).split(/[,、&＆\/]|\bfeat\.?|\bft\.|×/i)[0].trim();
+  const official = [album].concat(who ? stores.map(c => search(song.clean + ' ' + who, c)) : []);
+  const fun = shuffle(['piano', 'music box']).map(x => search(song.clean + ' ' + x, country));
+  const rest = ['instrumental', 'off vocal', country === 'JP' ? 'カラオケ' : '伴奏'].map(x => search(song.clean + ' ' + x, country));
+  // 自己選王牌時要的是真正的伴奏；伴奏回合則先找鋼琴、音樂盒版，比較有變化
+  const steps = quick ? official.concat(rest, fun) : fun.concat(official, rest), names = songArtists(song), spare = [];
+  for(let i = 0; i < steps.length; i++){
+    if(!alive() || (spare.length && i >= official.length + rest.length)) break;
+    const hit = await steps[i]();
+    if(hit && (!quick || names.some(a => kwNorm(hit.artistName).includes(a)))) return hit;
+    if(hit) spare.push(hit);                                   // 別人做的版本先留著，官方的都找不到才用
+    await wait();
   }
-  return null;
+  return alive() ? spare.find(r => !INST_TOY_RE.test(r.trackName + r.artistName + r.collectionName)) || spare[0] || null : null;
 }
 
 /* =====================================================================
