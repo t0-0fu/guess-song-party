@@ -712,7 +712,7 @@ const PEER_OPTS = {
     { urls: 'stun:global.stun.twilio.com:3478' }
   ] }
 };
-const APP_VERSION = 'v2.7';
+const APP_VERSION = 'v2.8';
 const Q_CHOICES = [10, 15, 20, 25, 30];
 const DEFAULT_Q = 15;
 const KW_MAX = 5;
@@ -1637,7 +1637,7 @@ const H = {
     this.broadcast({ t: 'building', text: '整理歌名中…' });
     const names = await jpNames(Object.values(pools).flat().concat(this.aces.filter(a => !a.clip)));
     if(gone()) return;
-    for(const kw in pools) pools[kw] = renameSongs(pools[kw], names).map((s, i) => Object.assign({}, s, { rank: i }));   // rank：越小越紅
+    for(const kw in pools) pools[kw] = renameSongs(pools[kw], names);
     this.aces = this.aces.map(a => {
       const n = !a.clip && names.get(a.id);                  // 舊的最愛可能還存著羅馬字；干擾選項也重抓，免得一眼看穿
       return n ? Object.assign({}, a, { title: n.title, clean: cleanTitle(n.title), key: titleKey(n.title), artist: n.artist || a.artist, alts: a.alts.filter(t => CJK_RE.test(t)) }) : a;
@@ -1763,14 +1763,8 @@ const H = {
         picks.push(s);
       }
     };
-    // 選項挑跟答案差不多紅的歌，才不會「三首都聽過，那就是剩下那首」
-    if(ans.ace){
-      const pool = this.acePools[ans.id] || [], near = new Set((ans.alts || []).map(titleKey));
-      add(pool.filter(s => near.has(s.key)));
-      add(pool);
-    }
-    const at = ans.rank || 0;
-    add((this.pools[ans.kw] || []).filter(s => s.key !== ans.key && s.id !== ans.id).sort((a, b) => Math.abs((a.rank || 0) - at) - Math.abs((b.rank || 0) - at)).slice(0, 10));
+    if(ans.ace) add(this.acePools[ans.id] || []);
+    add((this.pools[ans.kw] || []).filter(s => s.id !== ans.id));      // 整組歌隨機抽，不看紅不紅（只抽紅的會讓冷門答案很好猜）
     if(picks.length < 3 && ans.genre) add(this.allSongs.filter(s => s.id !== ans.id && s.genre === ans.genre));
     if(picks.length < 3) add(this.allSongs.filter(s => s.id !== ans.id));
     const opts = shuffle([ans].concat(picks));
@@ -3375,8 +3369,7 @@ $('#aceBtn').addEventListener('click', searchAce);
 $('#aceList').addEventListener('click', e => {
   const b = e.target.closest('[data-ace]'), s = b && ace.list[+b.dataset.ace];
   if(!s) return;
-  const at = ace.list.indexOf(s), gap = x => Math.abs(ace.list.indexOf(x) - at);           // 挑跟這首差不多紅的當其他選項
-  const alts = shuffle(ace.list.filter(x => x.key !== s.key && sameArtist(x.artist, s.artist)).sort((a, b) => gap(a) - gap(b)).slice(0, 10)).slice(0, 6).map(x => x.clean);
+  const alts = shuffle(ace.list.filter(x => x.key !== s.key && sameArtist(x.artist, s.artist))).slice(0, 6).map(x => x.clean);
   openAceEdit(Object.assign({}, s, { alts }));
 });
 $('#acePicked').addEventListener('click', e => {
