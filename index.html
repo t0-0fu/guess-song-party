@@ -720,7 +720,7 @@ const PEER_OPTS = {
     { urls: 'stun:global.stun.twilio.com:3478' }
   ] }
 };
-const APP_VERSION = 'v2.9';
+const APP_VERSION = 'v2.10';
 const Q_CHOICES = [10, 15, 20, 25, 30];
 const DEFAULT_Q = 15;
 const KW_MAX = 5;
@@ -1358,7 +1358,7 @@ const H = {
         break;
       }
       case 'ace': {
-        if(!idle) return;
+        if(!idle) return this.sendTo(name, { t: 'notice', text: '遊戲已經開始了，這首王牌沒趕上，下一局再鎖定吧' });
         const song = validAce(msg.song);
         if(!song || (song.clip && !(this.clips[song.clip] && this.clips[song.clip].by === name && this.clips[song.clip].got === this.clips[song.clip].n))) return this.sendTo(name, { t: 'notice', text: '這首歌無法指定，請換一首' });
         const at = p.aces.findIndex(a => a.id === song.id);
@@ -1397,7 +1397,7 @@ const H = {
           this.broadcastPlayers();
         }
         break;
-      case 'start': if(p.isHost) this.startGame(); break;
+      case 'start': if(p.isHost) this.startSoon(); break;
       case 'again': if(p.isHost && this.phase === 'ended') this.toLobby(); break;
       case 'toLobby': if(p.isHost && this.phase !== 'lobby') this.toLobby(true); break;
       case 'close': if(p.isHost) this.broadcast({ t: 'closed' }); break;
@@ -1407,9 +1407,24 @@ const H = {
   aceInfo(p){ return p.aces.map(a => ({ id: a.id, title: a.title, artist: a.artist, album: a.album, art: a.art, url: a.url, url0: a.url0, genre: a.genre, seg: a.seg, inst: a.inst, clip: a.clip, alts: a.alts })); },
   sendAces(p, act){
     const used = new Set(this.list().flatMap(o => o.aces.map(a => a.clip)));
-    for(const id in this.clips) if(this.clips[id].by === p.name && !used.has(id)) delete this.clips[id];
+    for(const id in this.clips) if(this.clips[id].by === p.name && !used.has(id) && this.oldClip(this.clips[id])) delete this.clips[id];
     this.sendTo(p.name, { t: 'aceAck', aces: this.aceInfo(p), act });
     this.broadcastPlayers();
+  },
+  oldClip(c){ return c.got >= c.n || Date.now() - c.at > 15000; },     // 還在傳的不能清掉，超過 15 秒沒動靜才算放棄
+  /* 開始前如果有人的錄音還在傳，等他傳完（卡住 5 秒就不等了） */
+  uploading(){ return Object.values(this.clips).filter(c => c.by !== C.me && Date.now() - c.at < (c.got < c.n ? 5000 : 400) && (this.players[c.by] || {}).online); },
+  startSoon(){
+    if(this.waiting) return;
+    if(!this.uploading().length) return this.startGame();
+    this.broadcast({ t: 'notice', text: `等 ${[...new Set(this.uploading().map(c => c.by))].join('、')} 的錄音傳完，馬上開始…` });
+    const t0 = Date.now();
+    this.waiting = setInterval(() => {
+      const idle = this.phase === 'lobby' || this.phase === 'ended';
+      if(idle && this.uploading().length && Date.now() - t0 < 40000) return;
+      clearInterval(this.waiting); this.waiting = 0;
+      if(idle) this.startGame();
+    }, 200);
   },
   /* 收玩家自己的音檔片段：分段傳來，全部到齊才算數 */
   onClip(name, m){
@@ -1418,12 +1433,13 @@ const H = {
     if(typeof m.d !== 'string' || m.d.length > CLIP_CHUNK || !/^[A-Za-z0-9+/=]*$/.test(m.d)) return;
     let c = Object.prototype.hasOwnProperty.call(this.clips, m.id) ? this.clips[m.id] : null;
     if(!c){
-      const mine = Object.values(this.clips).filter(x => x.by === name);
-      if(mine.length >= ACE_MAX + 2) return;
-      c = this.clips[m.id] = { by: name, n, parts: [], got: 0 };
+      const used = new Set(((this.players[name] || {}).aces || []).map(a => a.clip)), mine = Object.keys(this.clips).filter(k => this.clips[k].by === name);
+      if(mine.length >= ACE_MAX + 2) mine.forEach(k => { if(!used.has(k) && this.oldClip(this.clips[k])) delete this.clips[k]; });
+      if(Object.values(this.clips).filter(x => x.by === name).length >= ACE_MAX + 2) return;
+      c = this.clips[m.id] = { by: name, n, parts: [], got: 0, at: Date.now() };
     }
     if(c.by !== name || c.n !== n || c.parts[i] !== undefined) return;
-    c.parts[i] = m.d; c.got++;
+    c.parts[i] = m.d; c.got++; c.at = Date.now();
   },
   /* 接下來三題有自己音檔的，提前送給每個人 */
   pushClips(){
@@ -3707,29 +3723,53 @@ function cutWav(buf, start, len){
 function blobToB64(blob){
   return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
 }
+/* 送出王牌並等房主回覆；真的鎖住了才算成功 */
+async function lockAce(song){
+  const old = C.myAces;                                       // 收到回覆時會換成新的清單
+  sendToHost({ t: 'ace', song });
+  for(let i = 0; i < 50; i++){
+    if(C.myAces !== old && C.myAces.some(a => a.id === song.id)) return true;
+    await sleep(100);
+  }
+  return false;
+}
 async function submitAce(){
-  const me = ed, s = ed.song, btn = $('#edOk');
+  const me = ed, s = ed.song, btn = $('#edOk'), label = btn.textContent;
   stopPreview();
   const base = { id: s.id, title: String(s.title).trim(), artist: String(s.artist || '').trim(), album: s.album || '', art: s.art || '', genre: s.genre || '', alts: s.alts || [] };
-  if(!ed.buf){
-    const inst = ed.useInst && ed.inst;
-    sendToHost({ t: 'ace', song: Object.assign(base, { url: edSource(), url0: inst ? ed.vocal : '', inst: !!inst, seg: [ed.s, ed.s + ed.len] }) });
-    return closeAceEdit();
-  }
-  if(!base.title || !titleKey(base.title)){ toast('請先填歌名'); $('#edTitle').focus(); return; }
+  if(ed.buf && (!base.title || !titleKey(base.title))){ toast('請先填歌名'); $('#edTitle').focus(); return; }
+  const say = t => { if(ed === me && $('#edOk')) $('#edOk').textContent = t; };
   btn.disabled = true;
+  document.querySelectorAll('#aceEdit input, #edPlay').forEach(x => { x.disabled = true; });     // 傳的時候先鎖住，免得改了卻沒算到
+  let ok = false;
   try{
-    const b64 = await blobToB64(cutWav(ed.buf, ed.s, ed.len)), parts = b64.match(new RegExp(`.{1,${CLIP_CHUNK}}`, 'g'));
-    const id = Math.random().toString(36).slice(2, 10).padEnd(8, '0') + Date.now().toString(36);
-    if(net.isHost) parts.forEach((d, i) => H.onClip(C.me, { id, i, n: parts.length, d }));
-    else await sendClip(net.hostConn, id, parts, p => { if(ed === me) btn.textContent = `上傳中 ${Math.round(p * 100)}%`; });
-    sendToHost({ t: 'ace', song: Object.assign(base, { clip: id, seg: [0, ed === me ? ed.len : me.len] }) });
-    if(ed === me) closeAceEdit();
-  }catch(e){
-    console.warn('音檔上傳失敗', e);
-    toast('音檔傳送失敗，請再按一次', 3000);
-    if(ed === me){ btn.disabled = false; btn.textContent = '🃏 鎖定這首'; }
-  }
+    if(!ed.buf){
+      const inst = ed.useInst && ed.inst;
+      say('鎖定中…');
+      ok = await lockAce(Object.assign(base, { url: edSource(), url0: inst ? ed.vocal : '', inst: !!inst, seg: [ed.s, ed.s + ed.len] }));
+    }else{
+      const len = ed.len, b64 = await blobToB64(cutWav(ed.buf, ed.s, len)), parts = b64.match(new RegExp(`.{1,${CLIP_CHUNK}}`, 'g'));
+      const id = Math.random().toString(36).slice(2, 10).padEnd(8, '0') + Date.now().toString(36);
+      const song = Object.assign(base, { clip: id, seg: [0, len] });
+      for(let k = 0; k < 3 && !ok && ed === me; k++){         // 傳到一半斷線：等連回來再傳一次
+        try{
+          if(net.isHost) parts.forEach((d, i) => H.onClip(C.me, { id, i, n: parts.length, d }));
+          else{
+            if(k){ say('連線斷了，重新傳送中…'); for(let i = 0; i < 150 && !(net.hostConn && net.hostConn.open && C.joined); i++) await sleep(100); }
+            await sendClip(net.hostConn, id, parts, p => { if(ed !== me) throw new Error('cancelled'); say(`上傳中 ${Math.round(p * 100)}%`); });
+          }
+          if(ed !== me) return;                               // 等的時候按了取消
+          say('鎖定中…');
+          ok = await lockAce(song);
+        }catch(e){ console.warn('音檔上傳失敗', e); }
+      }
+    }
+  }catch(e){ console.warn('鎖定失敗', e); }
+  if(ed !== me) return;
+  if(ok) return closeAceEdit();
+  if(['lobby', 'ended'].includes(C.phase)) toast('這首沒有鎖定成功，請再按一次', 3500);
+  document.querySelectorAll('#aceEdit input, #edPlay').forEach(x => { x.disabled = false; });
+  btn.disabled = false; say(label);
 }
 
 function submitKw(){
