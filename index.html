@@ -79,7 +79,7 @@ input.code{text-transform:uppercase;letter-spacing:8px;text-align:center;font-we
 @media(max-width:820px){.lobby-grid{grid-template-columns:1fr}}
 .roomcode{font-size:clamp(46px,13vw,68px);font-weight:900;letter-spacing:12px;text-indent:12px;text-align:center;color:#fff;text-shadow:0 0 10px var(--cyan),0 0 30px var(--cyan)}
 .kw-inputs{display:grid;gap:8px}
-input[type=text]:disabled{opacity:.45}
+input[type=text]:disabled{opacity:.7}
 .aliash{font-size:13px;font-weight:700;color:var(--grn);padding:5px 6px 0}
 .aliash:empty{display:none}
 .acebox{margin-top:14px;padding:14px;border-radius:16px;border:1px solid rgba(255,225,77,.45);background:rgba(255,225,77,.06)}
@@ -157,6 +157,8 @@ input[type=text]:disabled{opacity:.45}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mode{padding:14px 10px;border-radius:16px;border:2px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;text-align:center}
 .mode b{display:block;font-size:17px}
+.mode.slim{padding:10px 6px}
+.mode.slim b{font-size:15.5px}
 .mode small{display:block;color:var(--mut);margin-top:5px;line-height:1.45;font-size:12.5px}
 .mode.on{border-color:var(--pink);background:rgba(255,43,214,.16);box-shadow:0 0 16px rgba(255,43,214,.35)}
 .mode[data-mode=race].on{border-color:var(--cyan);background:rgba(33,230,255,.13);box-shadow:0 0 16px rgba(33,230,255,.35)}
@@ -428,7 +430,7 @@ button.pk.tgt{border-color:var(--red)}
         </div>
         <div class="acebox">
           <h3>🃏 王牌指定曲（選填，最多 3 首）</h3>
-          <p class="mut small-t" style="margin:0 0 10px">本局<b>一定會出現</b>，另外加在題數之外，不公開是誰點的。可以挑播放段落，也能選唱歌版或伴奏版。</p>
+          <p class="mut small-t" style="margin:0 0 10px">本局<b>一定會出現</b>，<span id="aceRule">另外加在題數之外</span>，不公開是誰點的。可以挑播放段落，也能選唱歌版或伴奏版。</p>
           <div id="acePicked"></div>
           <div id="aceFind">
             <div class="seg acetabs" id="aceTabs"><button type="button" data-tab="search" class="on">🔍 搜尋</button><button type="button" data-tab="fav">⭐ 最愛</button><button type="button" data-tab="file">🔴 自己錄</button></div>
@@ -461,6 +463,11 @@ button.pk.tgt{border-color:var(--red)}
         </div>
         <div class="mut small-t" style="margin:14px 0 6px">本局題數</div>
         <div class="qopts" id="qOpts"></div>
+        <div class="mut small-t" style="margin:14px 0 6px">王牌怎麼算</div>
+        <div class="modes" id="aceOpts">
+          <button type="button" class="mode slim" data-acein="0"><b>➕ 另外加題</b><small>人少時用<br>王牌是多出來的題目</small></button>
+          <button type="button" class="mode slim" data-acein="1"><b>🎟️ 占掉名額</b><small>人多時用，題數不變<br>每首少一格關鍵字</small></button>
+        </div>
         <details class="adv"><summary>⚙️ 房主進階規則</summary><div class="advbody" id="ruleBody"></div></details>
         <button class="btn pink" id="startBtn">▶️ 開始遊戲</button>
         <p class="mut small-t" style="margin:8px 0 0">遊戲中請保持房主畫面開啟、不要切換 App。</p>
@@ -720,11 +727,12 @@ const PEER_OPTS = {
     { urls: 'stun:global.stun.twilio.com:3478' }
   ] }
 };
-const APP_VERSION = 'v2.10';
+const APP_VERSION = 'v2.11';
 const Q_CHOICES = [10, 15, 20, 25, 30];
 const DEFAULT_Q = 15;
 const KW_MAX = 5;
 const KW_IDS = ['#kw1', '#kw2', '#kw3', '#kw4', '#kw5'];
+function kwLimit(rules, aces){ return rules.aceIn ? Math.max(0, KW_MAX - aces) : KW_MAX; }
 const ACE_MAX = 3;                // 每人王牌指定曲上限
 const MAX_POS = 29.5;            // 試聽約 30 秒
 const SEARCH_LIMIT = 100;        // 每個關鍵字向 iTunes 要幾首
@@ -904,7 +912,7 @@ const LATE_BASE = 20;                                      // 提示 2 出來後
 /* 跟單：第 n 次跟，答對拿對方的幾成／答錯扣幾分 */
 function followPct(n){ return Math.max(20, 50 - 5 * (n - 1)); }
 function followPen(n){ return Math.min(75, 50 + 5 * (n - 1)); }
-const RULES_DEFAULT = { mode: 'buzz', inst: true, items: true, allin: true, x2: true, wheel: true, follow: true };
+const RULES_DEFAULT = { mode: 'buzz', inst: true, items: true, allin: true, x2: true, wheel: true, follow: true, aceIn: false };   // aceIn：王牌占名額（算在題數裡，每首少一格關鍵字）
 const RULES_KEY = 'nsq_rules_v2';
 const AVATAR_KEY = 'nsq_avatar';
 const AV_MAX = 14000;             // PeerJS 單則 JSON 訊息上限約 16KB，頭像需小於此長度
@@ -913,7 +921,7 @@ function sanitizeRules(r){
   if(r && typeof r === 'object'){
     if(r.mode === 'buzz' || r.mode === 'race') o.mode = r.mode;
     if(r.jam === 'off') o.items = false;                  // 舊版設定
-    ['inst', 'items', 'allin', 'x2', 'wheel', 'follow'].forEach(k => { if(typeof r[k] === 'boolean') o[k] = r[k]; });
+    ['inst', 'items', 'allin', 'x2', 'wheel', 'follow', 'aceIn'].forEach(k => { if(typeof r[k] === 'boolean') o[k] = r[k]; });
   }
   return o;
 }
@@ -1321,7 +1329,10 @@ const H = {
       .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
   },
   aceCount(){ return this.list().reduce((n, p) => n + p.aces.length, 0); },
-  kwCount(){ return this.list().reduce((n, p) => n + p.kws.length, 0); },
+  /* 王牌占名額時，每首王牌少一格關鍵字；多的先留著不刪，取消王牌或切回來就會恢復 */
+  kwsOf(p){ return p.kws.slice(0, kwLimit(this.rules, p.aces.length)); },
+  kwCount(){ return this.list().reduce((n, p) => n + this.kwsOf(p).length, 0); },
+  normalQ(){ return this.rules.aceIn ? Math.max(0, this.qCount - this.aces.length) : this.qCount; },   // 王牌以外要出幾題
   broadcastPlayers(){
     this.broadcast({ t: 'players', players: this.playersList(), kwCount: this.kwCount(), aceCount: this.aceCount(), qCount: this.qCount, rules: this.rules });
     if(this.phase === 'lobby' || this.phase === 'ended') this.snap();
@@ -1555,14 +1566,14 @@ const H = {
     this.phase = 'building';
     this.buildText = '';
     const gid = ++this.gameId;
-    // 王牌指定曲：必定進歌單、另外加在題數之外（同一首被多人指定只出一次）
+    // 王牌指定曲：必定進歌單（同一首被多人指定只出一次）；算不算在題數裡看房主設定
     const aces = [];
     for(const p of this.list()) for(const x of p.aces) if(!aces.some(a => a.id === x.id || (a.key === x.key && sameArtist(a.artist, x.artist)))) aces.push(x);
     this.aces = aces;
     // 每個人輪流各出一組關鍵字，不會因為有人投得多就把別人擠掉
     const seen = new Map(), kws = [];
     this.shares = {};
-    const people = shuffle(this.list()).map(p => ({ name: p.name, ks: shuffle(p.kws.map(raw => findAlias(raw) || raw)) })).filter(x => x.ks.length);
+    const people = shuffle(this.list()).map(p => ({ name: p.name, ks: shuffle(this.kwsOf(p).map(raw => findAlias(raw) || raw)) })).filter(x => x.ks.length);
     let bonusN = 1 + Math.floor(Math.random() * 3);
     const total = new Set(people.flatMap(x => x.ks.map(k => k.toLowerCase()))).size;
     if(people.length < 2) bonusN = Math.max(bonusN, 6 - total);     // 投的人太少時，多補幾部動畫
@@ -1605,7 +1616,7 @@ const H = {
       return;
     }
     const normal = this.questions.filter(s => !s.ace).length;
-    if(normal < this.qCount){
+    if(normal < this.normalQ()){
       this.broadcast({ t: 'notice', text: `可用的歌不夠 ${this.qCount} 首，本局改為 ${this.questions.length} 題（多投幾個關鍵字可以出更多題）` });
     }
     this.questions = this.questions.map(s => Object.assign({}, s, { opts: this.makeOptions(s) }));   // 選項先排好，救回房間時不必重抓
@@ -1723,7 +1734,7 @@ const H = {
     };
     const people = shuffle(Object.keys(this.shares)).map(name => ({ ks: shuffle(this.shares[name]), i: 0, n: 0, done: false }));
     const extra = { ks: shuffle(this.bonus), i: 0 };
-    const N = this.qCount, chosen = [];
+    const N = this.normalQ(), chosen = [];
     const quota = people.length > 1 ? Math.min(3, this.bonus.length) : people.length ? Math.ceil(N / 2) : N;
     const round = max => {                                   // 每次都輪到目前題數最少的人
       while(chosen.length < max){
@@ -2257,6 +2268,7 @@ const C = {
         renderPlayers();
         updateKwStat();
         renderRules();
+        renderKwSlots();
         break;
       case 'notice': toast(m.text, 4000); break;
       case 'kwAck':
@@ -2900,7 +2912,7 @@ function renderPlayers(){
   $('#playerCount').textContent = `（${ps.filter(p => p.online).length} 人在線）`;
 }
 function updateKwStat(){
-  $('#kwStat').innerHTML = `盲投池已投入 <b>${C.kwCount}</b> 個關鍵字${C.aceCount ? `、<b>${C.aceCount}</b> 首王牌（另外加題）` : ''}` + (C.myKw ? `<div class="mut small-t" style="font-weight:400;margin-top:4px">你投了 ${C.myKw} 個（再次送出會覆蓋你的投票）</div>` : '');
+  $('#kwStat').innerHTML = `盲投池已投入 <b>${C.kwCount}</b> 個關鍵字${C.aceCount ? `、<b>${C.aceCount}</b> 首王牌（${C.rules.aceIn ? '算在題數裡' : '另外加題'}）` : ''}` + (C.myKw ? `<div class="mut small-t" style="font-weight:400;margin-top:4px">你投了 ${Math.min(C.myKw, kwLimit(C.rules, C.myAces.length))} 個（再次送出會覆蓋你的投票）</div>` : '');
 }
 function showLobby(){
   C.clear();
@@ -2918,6 +2930,7 @@ function showLobby(){
 function renderRules(){
   const R = C.rules, buzz = R.mode === 'buzz';
   document.querySelectorAll('#modeOpts .mode').forEach(b => { const on = b.dataset.mode === R.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  document.querySelectorAll('#aceOpts .mode').forEach(b => { const on = (b.dataset.acein === '1') === R.aceIn; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $('#qOpts').innerHTML = Q_CHOICES.map(q => `<button type="button" class="qopt${q === C.qCount ? ' on' : ''}" data-q="${q}">${q}</button>`).join('');
   const sw = (k, name, desc) => `<div class="rule"><div><b>${name}</b><small>${desc}</small></div><button type="button" class="sw" role="switch" aria-checked="${R[k]}" aria-label="${name}" data-rule="${k}"></button></div>`;
   $('#ruleBody').innerHTML =
@@ -2927,6 +2940,7 @@ function renderRules(){
     sw('allin', '💰 尾盤 All-in 押注', '最後 1 題（20 題以上為最後 2 題）押上 0～100% 分數，不能跟單') +
     sw('items', '🎒 道具', '開局每人隨機 2 個：干擾彈、遮字、耳塞、護盾、刪去法、偷看、加倍卡、保險');
   const chips = [buzz ? '⚡ 極速搶答' : '🏁 全員競速', C.qCount + ' 題'];
+  chips.push(R.aceIn ? '🃏 王牌占名額' : '🃏 王牌另外加題');
   if(buzz && R.x2) chips.push('🔥 盲押 2x');
   if(buzz && R.wheel) chips.push('🎡 命運輪盤');
   if(!buzz && R.follow) chips.push('🦵 抱大腿');
@@ -3283,10 +3297,10 @@ function renderKwHist(){
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = x.k;
     b.addEventListener('click', () => {
-      const vals = KW_IDS.map(s => $(s).value.trim());
+      const vals = KW_IDS.filter(s => !$(s).disabled).map(s => $(s).value.trim());
       if(vals.includes(x.k)) return;
       const i = vals.findIndex(v => !v);
-      if(i < 0){ toast('5 格都滿了，先清掉一格'); return; }
+      if(i < 0){ toast('格子都滿了，先清掉一格'); return; }
       $(KW_IDS[i]).value = x.k;
       renderAlias(i);
     });
@@ -3316,6 +3330,23 @@ function renderAce(){
   document.querySelectorAll('#aceTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === ace.tab));
   $('#aceSearch').classList.toggle('hidden', ace.tab !== 'search');
   $('#aceFile').classList.toggle('hidden', ace.tab !== 'file');
+  renderKwSlots();
+}
+/* 王牌占名額時，從最後一格開始鎖；原本有字就先搬到前面的空格，沒空格就收著，解鎖時放回來 */
+function renderKwSlots(){
+  const n = kwLimit(C.rules, C.myAces.length);
+  KW_IDS.forEach((id, i) => {
+    const el = $(id), lock = i >= n;
+    if(!el.dataset.ph) el.dataset.ph = el.placeholder;
+    if(lock && !el.disabled && el.value.trim()){
+      const free = KW_IDS.slice(0, n).findIndex(x => !$(x).value.trim());
+      if(free >= 0){ $(KW_IDS[free]).value = el.value; renderAlias(free); } else el.dataset.keep = el.value;
+      el.value = '';
+    }
+    if(!lock && el.disabled && el.dataset.keep){ el.value = el.dataset.keep; delete el.dataset.keep; }
+    if(lock !== el.disabled){ el.disabled = lock; el.placeholder = lock ? '🃏 被王牌占用' : el.dataset.ph; renderAlias(i); }
+  });
+  $('#aceRule').textContent = C.rules.aceIn ? '算在題數裡，每鎖一首會少一格關鍵字' : '另外加在題數之外';
 }
 function aceMsg(t){ $('#aceList').innerHTML = ''; $('#aceCount').textContent = t || ''; }
 function drawAceList(list, note){
@@ -3781,7 +3812,7 @@ function submitKw(){
 $('#kwSubmitBtn').addEventListener('click', submitKw);
 KW_IDS.forEach(s => $(s).addEventListener('keydown', e => { if(e.key === 'Enter' && !e.isComposing) submitKw(); }));
 $('#kwLazyBtn').addEventListener('click', () => {
-  const inputs = KW_IDS.map(s => $(s));
+  const inputs = KW_IDS.map(s => $(s)).filter(x => !x.disabled);
   const have = new Set(inputs.map(i => i.value.trim().toLowerCase()).filter(Boolean));
   const pool = shuffle(PRESETS).filter(k => !have.has(k.toLowerCase()));
   inputs.forEach(i => { if(!i.value.trim() && pool.length) i.value = pool.shift(); });
@@ -3799,6 +3830,7 @@ $('#hostPanel').addEventListener('click', e => {
   if(b.dataset.q){ C.qCount = +b.dataset.q; sendToHost({ t: 'setQ', n: C.qCount }); renderRules(); return; }
   const R = Object.assign({}, C.rules);
   if(b.dataset.mode) R.mode = b.dataset.mode;
+  else if(b.dataset.acein) R.aceIn = b.dataset.acein === '1';
   else if(b.dataset.rule) R[b.dataset.rule] = !R[b.dataset.rule];
   else return;
   C.rules = R;
