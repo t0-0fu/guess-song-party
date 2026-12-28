@@ -88,16 +88,52 @@ input[type=text]:disabled{opacity:.45}
 #lobby>*,#lobby>*>*{min-width:0}
 .acein{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .acein .btn{width:auto;white-space:nowrap}
-#aceList{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:8px}
+#aceList{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:8px;max-height:340px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--pur) transparent;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #aceList:empty{display:none}
-.acerow{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:6px 10px 6px 6px;text-align:left;font:inherit;color:var(--txt);border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.3)}
-button.acerow{cursor:pointer}
-button.acerow:active{border-color:var(--yel)}
-.acerow.on{border:2px solid var(--yel);background:rgba(255,225,77,.12)}
-.acerow img{flex:0 0 46px;width:46px;height:46px;border-radius:8px;object-fit:cover;background:rgba(255,255,255,.08)}
-.acerow .st{flex:1;min-width:0;font-weight:800;overflow-wrap:anywhere;line-height:1.3}
-.acerow small{display:block;font-weight:600;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.acerow .btn{width:auto;flex:0 0 auto}
+#aceCount{margin-top:8px;font-size:13px;font-weight:700;color:var(--yel)}
+#aceCount:empty{display:none}
+.acerow{display:flex;align-items:center;gap:8px;width:100%;min-width:0;min-height:58px;padding:5px;color:var(--txt);border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.3)}
+.acerow.on{border:2px solid var(--yel);background:rgba(255,225,77,.12);margin-bottom:8px}
+.acemain{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:46px;padding:0;text-align:left;font:inherit;color:inherit;border:none;background:none;cursor:pointer}
+.acerow img,.edhead img,.acecover{flex:0 0 46px;width:46px;height:46px;border-radius:8px;object-fit:cover;background:rgba(255,255,255,.08)}
+.acecover{display:flex;align-items:center;justify-content:center;font-size:24px}
+.acerow .st,.edhead .st{flex:1;min-width:0;font-weight:800;overflow-wrap:anywhere;line-height:1.3}
+.acerow small,.edhead small{display:block;font-weight:600;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.star{flex:0 0 44px;width:44px;height:44px;padding:0;border:none;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--mut)}
+.star.on{color:var(--yel)}
+.acetabs{margin:0 0 10px}
+.edhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.edbar{position:relative;height:30px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden;margin:12px 0 2px}
+.edbar i{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,var(--pink),var(--cyan))}
+.edbar b{position:absolute;top:0;bottom:0;width:3px;background:#fff}
+.edrow{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px}
+.edrow input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--yel)}
+.edrow span:last-child{flex:0 0 52px;text-align:right;font-variant-numeric:tabular-nums}
+.seg.two{grid-template-columns:1fr 1fr}
+#aceEdit input[type=text]{margin-bottom:8px}
+.kwhist{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px;color:var(--mut)}
+.kwhist:empty{display:none}
+.kwhist button{min-height:40px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.07);font-size:13px;font-weight:700;cursor:pointer}
+/* 道具 */
+#items{margin-top:14px}
+#items.off{display:none}
+.ith{display:flex;justify-content:space-between;font-size:13px;font-weight:900;color:var(--yel);margin-bottom:5px}
+.itr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.itb{display:flex;align-items:center;justify-content:center;gap:6px;min-height:54px;padding:4px;border-radius:14px;border:2px solid var(--yel);background:linear-gradient(160deg,rgba(255,225,77,.30),rgba(255,122,61,.20));box-shadow:0 0 14px rgba(255,225,77,.28);font-size:16px;font-weight:900;cursor:pointer;white-space:nowrap}
+.itb i{font-style:normal;font-size:24px}
+.itb.atk{border-color:var(--red);background:linear-gradient(160deg,rgba(255,77,109,.36),rgba(255,43,214,.22));box-shadow:0 0 14px rgba(255,77,109,.35)}
+.itb.on{outline:3px solid #fff}
+.itb.fresh{animation:pop .4s,glow .7s ease-in-out 4 alternate}
+@keyframes glow{to{box-shadow:0 0 26px 4px var(--yel)}}
+.itnone{grid-column:1/-1;min-height:44px;display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:14px;color:var(--mut);font-size:14px;font-weight:700}
+.itp{margin-top:8px;padding:10px;border-radius:14px;background:rgba(10,5,25,.8);border:1px solid var(--yel);font-size:14px;font-weight:800;text-align:center}
+.itp .pick{justify-content:safe center}
+.itp .pk{min-height:64px}
+.options.masky .opt span:last-child{-webkit-mask-image:linear-gradient(90deg,#000 48%,transparent 52%);mask-image:linear-gradient(90deg,#000 48%,transparent 52%)}
+.leaveb{flex:0 0 44px;height:44px;border:none;border-radius:12px;background:rgba(255,255,255,.08);font-size:20px;cursor:pointer}
+#leaveModal{position:fixed;inset:0;z-index:88;padding:14px;background:rgba(4,2,10,.78);display:flex;align-items:center;justify-content:center}
+#leaveModal .card{width:100%;max-width:400px;background:#160a2c;border-color:var(--pink);display:grid;gap:10px}
+.backbox{display:grid;gap:10px;margin-bottom:14px}
 .kwstat{margin-top:12px;padding:12px;border-radius:14px;background:rgba(255,43,214,.10);border:1px dashed rgba(255,43,214,.5);text-align:center;font-weight:700}
 .kwstat b{color:var(--pink);font-size:22px}
 .plist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -225,18 +261,18 @@ details.adv summary{padding:14px;font-weight:800;cursor:pointer;min-height:48px}
 .pk{flex:0 0 72px;min-height:76px;border:2px solid transparent;border-radius:14px;background:rgba(255,255,255,.06);padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700}
 .pk span.n{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 button.pk{cursor:pointer;border-color:rgba(33,230,255,.6)}
-button.pk.jam{border-color:rgba(255,225,77,.75)}
 button.pk:active{transform:scale(.95)}
 .pk.hit{border-color:var(--red);background:rgba(255,77,109,.22)}
+button.pk.tgt{border-color:var(--red)}
 .pk .d{font-weight:900;font-variant-numeric:tabular-nums}
 .pk em{font-style:normal;color:var(--mut);font-size:11px}
 .reveal{display:flex;gap:12px;align-items:center}
 .reveal img{width:92px;height:92px;border-radius:12px;object-fit:cover;flex:0 0 92px;background:#222}
+.reveal>div{flex:1;min-width:0}
 .reveal .rt{font-size:19px;font-weight:900;line-height:1.3}
 .reveal .ra{color:var(--cyan);font-weight:800;margin-top:2px}
 .reveal .rb{color:var(--mut);font-size:13px}
 .outcome{font-weight:900;font-size:18px;text-align:center;margin:0 0 8px}
-.jamt{font-size:14px;font-weight:800;color:var(--yel);margin-top:8px}
 .bets{display:grid;gap:10px;margin-top:10px}
 .bets.two{grid-template-columns:1fr 1fr}
 .bets.three{grid-template-columns:repeat(3,1fr)}
@@ -263,6 +299,9 @@ button.pk:active{transform:scale(.95)}
 .taunts .dmedit.solo{flex:0 0 auto;padding:4px 14px;font-size:13px}
 /* 手機：常用詞排成一列左右滑，設定鈕固定在右邊，讓輸入框不會被擠到畫面外 */
 @media(max-width:560px){
+  #items{margin-top:10px}
+  .itb{min-height:50px;font-size:14px;gap:4px}.itb i{font-size:20px}
+  .ith:not(.sh){display:none}
   .taunts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:44px;margin-top:8px}
   .taunts::-webkit-scrollbar{display:none}
   .taunts button{flex:1 0 auto;max-width:210px;min-height:44px;font-size:13px;padding:4px 12px}
@@ -310,7 +349,7 @@ button.pk:active{transform:scale(.95)}
 .songs .st{flex:1;min-width:0;font-weight:800;font-size:15px}
 .songs .st small{display:block;color:var(--mut);font-weight:600}
 .songs a{color:var(--cyan);font-size:13px;font-weight:800;padding:12px 8px;text-decoration:none}
-@media(prefers-reduced-motion:reduce){.av.fire,.eq i,.loader{animation:none}.av.fire{box-shadow:0 0 12px 4px #ff8a1a}}
+@media(prefers-reduced-motion:reduce){.av.fire,.eq i,.itb.fresh,.loader{animation:none}.av.fire{box-shadow:0 0 12px 4px #ff8a1a}}
 </style>
 </head>
 <body>
@@ -326,6 +365,7 @@ button.pk:active{transform:scale(.95)}
   <h1 class="logo">搶答<span>猜歌</span>派對</h1>
   <p class="tagline">🎧 手機 × 電腦跨裝置連線・3 人以上最好玩</p>
   <div class="narrow">
+    <div class="backbox" id="backBox"></div>
     <div class="card">
       <label class="lbl" for="nameInput">你的暱稱</label>
       <input type="text" id="nameInput" maxlength="12" placeholder="例如：歌神阿傑" autocomplete="off">
@@ -379,18 +419,27 @@ button.pk:active{transform:scale(.95)}
           <div><input type="text" id="kw4" maxlength="40" placeholder="關鍵字 4" autocomplete="off"><div class="aliash" id="kw4h"></div></div>
           <div><input type="text" id="kw5" maxlength="40" placeholder="關鍵字 5" autocomplete="off"><div class="aliash" id="kw5h"></div></div>
         </div>
+        <div class="kwhist" id="kwHist"></div>
         <div class="row mt">
           <button class="btn pink small" id="kwSubmitBtn">📮 匿名投入</button>
           <button class="btn yel small" id="kwLazyBtn">🎲 懶人隨機補滿</button>
         </div>
         <div class="acebox">
-          <h3>🃏 王牌指定曲（選填，限 1 首）</h3>
-          <p class="mut small-t" style="margin:0 0 10px">指定的歌本局<b>一定會出現</b>，不會公開是誰點的。使用後關鍵字會從 5 格變成 4 格。</p>
-          <div id="acePicked" class="acerow on hidden"></div>
-          <div id="aceSearch">
-            <div class="acein"><input type="text" id="aceInput" maxlength="60" placeholder="輸入歌名（可加歌手）" autocomplete="off" enterkeyhint="search"><button type="button" class="btn small" id="aceBtn">🔍 搜尋</button></div>
+          <h3>🃏 王牌指定曲（選填，最多 3 首）</h3>
+          <p class="mut small-t" style="margin:0 0 10px">本局<b>一定會出現</b>，另外加在題數之外，不公開是誰點的。可以挑播放段落，也能選唱歌版或伴奏版。</p>
+          <div id="acePicked"></div>
+          <div id="aceFind">
+            <div class="seg acetabs" id="aceTabs"><button type="button" data-tab="search" class="on">🔍 搜尋</button><button type="button" data-tab="fav">⭐ 最愛</button><button type="button" data-tab="file">📁 我的音檔</button></div>
+            <div id="aceSearch" class="acein"><input type="text" id="aceInput" maxlength="60" placeholder="輸入歌手或歌名" autocomplete="off" enterkeyhint="search"><button type="button" class="btn small" id="aceBtn">🔍 搜尋</button></div>
+            <div id="aceFile" class="hidden">
+              <p class="mut small-t" style="margin:0 0 8px">選一首你有的 MP3／M4A，整首歌都能挑段落（最長 20 秒）。遊戲只會把那一小段傳給房間裡的人。</p>
+              <button type="button" class="btn small ghost" id="aceFileBtn">📁 選擇音檔</button>
+              <input type="file" id="aceFileInput" accept="audio/*,.mp3,.m4a,.wav,.aac,.flac" class="hidden">
+            </div>
+            <div id="aceCount"></div>
             <div id="aceList"></div>
           </div>
+          <div id="aceEdit" class="hidden"></div>
         </div>
         <div class="kwstat" id="kwStat"></div>
       </div>
@@ -415,6 +464,7 @@ button.pk:active{transform:scale(.95)}
       <div class="card">
         <h3>👥 玩家 <span class="mut" id="playerCount"></span></h3>
         <ul class="plist" id="lobbyPlayers"></ul>
+        <button type="button" class="btn ghost small mt" data-leave>🚪 離開房間</button>
         <p class="foot ver" style="margin:12px 0 0"></p>
       </div>
     </div>
@@ -424,13 +474,15 @@ button.pk:active{transform:scale(.95)}
 <section id="loading" class="screen">
   <div class="loader"></div>
   <h2 class="center" id="loadingText">房主正在建立題庫…</h2>
-  <p class="center mut">正在向 iTunes 抓取 30 秒試聽，請稍候</p>
+  <p class="center mut">正在準備歌曲，請稍候</p>
+  <div class="narrow mt"><button type="button" class="btn ghost small" data-leave>🚪 離開／返回大廳</button></div>
 </section>
 
 <section id="game" class="screen">
   <div class="gtop">
     <div class="qno" id="qNo"></div>
     <div class="vol"><button class="volIcon" type="button" aria-label="靜音">🔉</button><input type="range" class="volRange" min="0" max="100" aria-label="音量"></div>
+    <button type="button" class="leaveb" data-leave aria-label="離開或返回大廳">🚪</button>
   </div>
   <div class="badges" id="badges"></div>
   <div class="unlockbar hidden" id="gameUnlock"><button class="btn grn" id="gameReadyBtn">🔊 點此啟用音效加入本局</button></div>
@@ -446,6 +498,7 @@ button.pk:active{transform:scale(.95)}
       <div class="lockers hidden" id="lockers"></div>
       <div id="bets" class="hidden"></div>
       <div class="options hidden" id="options"></div>
+      <div id="items" class="off"></div>
       <div class="taunts off" id="taunts"></div>
       <div class="dmsend off" id="dmSend"><input type="text" id="dmInput" placeholder="發送即時彈幕..." aria-label="即時彈幕" autocomplete="off" enterkeyhint="send"><button type="button" id="dmBtn">發送</button></div>
       <div class="kbd">按 <b>1</b>／<b>2</b>／<b>3</b>／<b>4</b> 直接作答</div>
@@ -458,14 +511,17 @@ button.pk:active{transform:scale(.95)}
   <h1 class="logo sm">🏆 <span>最終結果</span></h1>
   <div class="podium" id="podium"></div>
   <div class="narrow" style="margin-bottom:14px">
-    <button class="btn pink" id="againBtn">🔁 再玩一局</button>
+    <button class="btn pink" id="againBtn">🏠 回大廳，再玩一局</button>
     <div class="center mut hidden" id="againWait">⏳ 等待房主開啟下一局…</div>
+    <button type="button" class="btn ghost small mt" data-leave>🚪 離開房間</button>
   </div>
   <div class="end-grid">
     <div class="card"><h3>🎖 排名與稱號</h3><ul class="plist" id="finalList"></ul></div>
     <div class="card"><h3>🎼 本場歌單回顧</h3><ul class="songs" id="songList"></ul></div>
   </div>
 </section>
+
+<div id="leaveModal" class="hidden" role="dialog" aria-modal="true" aria-label="離開"><div class="card" id="leaveBox"></div></div>
 
 <div id="dmModal" class="hidden" role="dialog" aria-modal="true" aria-label="自訂常用彈幕">
   <div class="card">
@@ -546,6 +602,42 @@ const KEYWORD_ALIAS_MAP = {
   '一拳超人': 'ワンパンマン',
   '肌肉魔法使': 'マッシュル',
   '我獨自升級': '俺だけレベルアップな件',
+  '文豪野犬': '文豪ストレイドッグス',
+  '迷宮飯': 'ダンジョン飯',
+  '佐賀偶像是傳奇': 'ゾンビランドサガ',
+  '青春豬頭少年|青豬': '青春ブタ野郎',
+  '科學超電磁砲|超電磁砲|炮姐|砲姐|御坂美琴': 'とある科学の超電磁砲',
+  '約會大作戰': 'デート・ア・ライブ',
+  '遊戲人生|No Game No Life': 'ノーゲーム・ノーライフ',
+  '罪惡王冠': 'ギルティクラウン',
+  '未聞花名|我們仍未知道那天所看見的花的名字': 'あの日見た花の名前を僕達はまだ知らない。',
+  '命運石之門': 'STEINS;GATE',
+  '心靈判官': 'PSYCHO-PASS',
+  '數碼寶貝|數碼暴龍|Digimon': 'デジモン',
+  '死亡筆記本|死亡筆記|Death Note': 'デスノート',
+  '地獄樂': '地獄楽',
+  '境界觸發者': 'ワールドトリガー',
+  '黃金神威': 'ゴールデンカムイ',
+  '冰海戰記': 'ヴィンランド・サガ',
+  '國王排名': '王様ランキング',
+  '戀上換裝娃娃|換裝娃娃': 'その着せ替え人形は恋をする',
+  '敗北女角太多了|敗犬女主太多了|敗北女角': '負けヒロインが多すぎる',
+  '防風少年': 'WIND BREAKER',
+  '盾之勇者成名錄|盾之勇者': '盾の勇者の成り上がり',
+  '為美好的世界獻上祝福|美好世界|惠惠': 'この素晴らしい世界に祝福を',
+  '擅長逃跑的殿下': '逃げ上手の若君',
+  '夏目友人帳|夏目': '夏目友人帳',
+  '工作細胞': 'はたらく細胞',
+  '幸運星': 'らき☆すた',
+  '頭文字D|頭文字|Initial D': '頭文字D',
+  '城市獵人': 'シティーハンター',
+  '聖鬥士星矢|聖鬥士': '聖闘士星矢',
+  '幽遊白書': '幽☆遊☆白書',
+  '黑色五葉草': 'ブラッククローバー',
+  '魔導少年|妖精尾巴': 'FAIRY TAIL',
+  '新石紀': 'Dr.STONE',
+  '青之箱|青春之箱': 'アオのハコ',
+  '幼女戰記': '幼女戦記',
   /* ---- 女子樂團／偶像／虛擬歌手 ---- */
   '邦邦|少女樂團派對|BanGDream': 'BanG Dream',
   '迷途之子|MyGO': 'MyGO!!!!!',
@@ -556,6 +648,9 @@ const KEYWORD_ALIAS_MAP = {
   '初音未來|初音|Miku|Hatsune Miku': '初音ミク',
   '星街彗星|彗醬': '星街すいせい',
   'Hololive': 'ホロライブ',
+  '彩虹社|Nijisanji': 'にじさんじ',
+  '寶鐘瑪琳|寶鐘|船長': '宝鐘マリン',
+  '偶像大師|Idolmaster': 'アイドルマスター',
   '東方|車萬': '東方Project',
   /* ---- 遊戲 ---- */
   '崩壞星穹鐵道|星穹鐵道|星鐵|崩鐵': '崩壊：スターレイル',
@@ -570,6 +665,11 @@ const KEYWORD_ALIAS_MAP = {
   '明日方舟|方舟|Arknights': 'アークナイツ',
   '女神異聞錄|Persona': 'ペルソナ',
   '尼爾|尼爾自動人形': 'NieR',
+  '太鼓達人|太鼓之達人': '太鼓の達人',
+  '刀劍亂舞|刀劍男士': '刀剣乱舞',
+  '歌之王子殿下|歌之王子': 'うたの☆プリンスさまっ♪',
+  '催眠麥克風': 'ヒプノシスマイク',
+  '偶像夢幻祭': 'あんさんぶるスターズ！！',
   '斯普拉遁|漆彈大作戰|Splatoon': 'スプラトゥーン',
   /* ---- 日文歌手 ---- */
   '米津|八爺': '米津玄師',
@@ -590,6 +690,12 @@ const KEYWORD_ALIAS_MAP = {
   '卡莉怪妞|彭薇薇': 'きゃりーぱみゅぱみゅ',
   '久石讓': '久石譲',
   '葉加瀨太郎': '葉加瀬太郎',
+  '東京事變': '東京事変',
+  '藤井風|風哥': '藤井風',
+  '綠黃色社會|緑黃色社會': '緑黄色社会',
+  '水樹奈奈': '水樹奈々',
+  '花澤香菜|花澤': '花澤香菜',
+  '電音香水|Perfume': 'Perfume',
   '斯皮茲|Spitz': 'スピッツ'
 };
 /* =====================================================================
@@ -606,14 +712,19 @@ const PEER_OPTS = {
     { urls: 'stun:global.stun.twilio.com:3478' }
   ] }
 };
-const APP_VERSION = 'v2.3';
+const APP_VERSION = 'v2.4';
 const Q_CHOICES = [10, 15, 20, 25, 30];
 const DEFAULT_Q = 15;
 const KW_MAX = 5;
 const KW_IDS = ['#kw1', '#kw2', '#kw3', '#kw4', '#kw5'];
+const ACE_MAX = 3;                // 每人王牌指定曲上限
 const MAX_POS = 29.5;            // 試聽約 30 秒
+const SEARCH_LIMIT = 100;        // 每個關鍵字向 iTunes 要幾首
+const KW_SEARCH_MAX = 16;        // 一局最多查幾組關鍵字（iTunes 有次數限制）
 const RECENT_KEY = 'nsq_recent_ids';
 const SESSION_KEY = 'nsq_session';
+const HOST_KEY = 'nsq_host_room';
+const CLIP_CHUNK = 15000, CLIP_CHUNKS = 90;      // 自己的音檔：每段字數、最多幾段（約 1 MB）
 const NAME_KEY = 'nsq_name';
 const BAD_RE = /\b(instrumental|inst|off[\s-]?vocal|karaoke|remix(ed)?|live)\b|伴奏|カラオケ|オフ・?ボーカル|インストゥルメンタル/i;
 const PRESETS = [
@@ -628,7 +739,9 @@ const SURPRISE = [
   '天気の子','名探偵コナン','ハイキュー','薬屋のひとりごと','ダンダダン','BLEACH','HUNTER×HUNTER','けいおん','コードギアス',
   '四月は君の嘘','ヴァイオレット・エヴァーガーデン','Re:ゼロから始める異世界生活','転生したらスライムだった件','炎炎ノ消防隊',
   '七つの大罪','魔法少女まどか☆マギカ','かぐや様は告らせたい','五等分の花嫁','ブルーロック','機動戦士ガンダム','マクロス',
-  'うたわれるもの','ガールズバンドクライ','僕の心のヤバイやつ'
+  'うたわれるもの','ガールズバンドクライ','僕の心のヤバイやつ','マッシュル','俺だけレベルアップな件','東京リベンジャーズ','アオのハコ',
+  'スラムダンク','無職転生','幼女戦記','FAIRY TAIL','化物語','Angel Beats!','Dr.STONE','とある科学の超電磁砲','ギルティクラウン',
+  'STEINS;GATE','PSYCHO-PASS','ブラッククローバー','地獄楽','ダンジョン飯'
 ];
 const KANA_RE = /[぀-ヿ]/;
 /* 翻唱、鋼琴版、八音盒等改編版本（不是原曲） */
@@ -765,8 +878,25 @@ const WHEELS = {
   rob:   { icon: '💰', name: '劫富濟貧', desc: '答對的人再搶走第一名 15% 分數！' },
   bomb:  { icon: '💣', name: '炸彈回合', desc: '答錯倒扣 200 分！' }
 };
-const JAMS = { delay: '選項延遲 2 秒出現', shake: '選項會亂跳 3 秒', blur: '選項會模糊 2 秒' };
-const RULES_DEFAULT = { mode: 'buzz', inst: true, jam: 'once', allin: true, x2: true, wheel: true, follow: true };
+const JAMS = { delay: '選項延遲 2 秒出現', shake: '選項會亂跳 3 秒', blur: '選項會模糊 2 秒', mask: '選項蓋住一半的字 3 秒', deaf: '音樂靜音 3 秒' };
+/* 道具：atk 的用在別人的下一題，其餘用在自己身上 */
+const ITEMS = {
+  jam:    { icon: '💣', name: '干擾彈', atk: true, desc: '對方下一題選項會延遲、亂跳或模糊' },
+  mask:   { icon: '🙈', name: '遮字', atk: true, desc: '對方下一題選項蓋住一半的字 3 秒' },
+  deaf:   { icon: '🙉', name: '耳塞', atk: true, desc: '對方下一題音樂靜音 3 秒' },
+  shield: { icon: '🛡️', name: '護盾', desc: '擋掉下一次干擾' },
+  cut:    { icon: '✂️', name: '刪去法', desc: '這題刪掉 2 個錯的選項' },
+  peek:   { icon: '👀', name: '偷看', desc: '馬上看到提示 1' },
+  dbl:    { icon: '✨', name: '加倍卡', desc: '這題答對，得分兩倍' },
+  safe:   { icon: '🩹', name: '保險', desc: '這題答錯不扣分' }
+};
+const ITEM_START = 2, ITEM_HOLD = 3, GIFT_EVERY = 3;      // 開局給幾個、最多拿幾個、被跟對幾次送一個
+const BET_PCTS = [0, 10, 25, 50, 75, 100];
+const LATE_BASE = 20;                                      // 提示 2 出來後才答對的底分
+/* 跟單：第 n 次跟，答對拿對方的幾成／答錯扣幾分 */
+function followPct(n){ return Math.max(20, 50 - 5 * (n - 1)); }
+function followPen(n){ return Math.min(75, 50 + 5 * (n - 1)); }
+const RULES_DEFAULT = { mode: 'buzz', inst: true, items: true, allin: true, x2: true, wheel: true, follow: true };
 const RULES_KEY = 'nsq_rules_v2';
 const AVATAR_KEY = 'nsq_avatar';
 const AV_MAX = 14000;             // PeerJS 單則 JSON 訊息上限約 16KB，頭像需小於此長度
@@ -774,8 +904,8 @@ function sanitizeRules(r){
   const o = Object.assign({}, RULES_DEFAULT);
   if(r && typeof r === 'object'){
     if(r.mode === 'buzz' || r.mode === 'race') o.mode = r.mode;
-    if(['off', 'once', 'bottom'].includes(r.jam)) o.jam = r.jam;
-    ['inst', 'allin', 'x2', 'wheel', 'follow'].forEach(k => { if(typeof r[k] === 'boolean') o[k] = r[k]; });
+    if(r.jam === 'off') o.items = false;                  // 舊版設定
+    ['inst', 'items', 'allin', 'x2', 'wheel', 'follow'].forEach(k => { if(typeof r[k] === 'boolean') o[k] = r[k]; });
   }
   return o;
 }
@@ -794,6 +924,19 @@ function connSend(conn, msg){
     if(new TextEncoder().encode(JSON.stringify(msg)).length > 16000){ console.error('訊息過大，未送出', msg.t); return; }
     conn.send(msg);
   }catch(e){ console.warn('送出失敗', e); }
+}
+
+/* 分段送音檔，塞車就等一下，才不會卡住作答與倒數的訊息 */
+async function sendClip(conn, id, parts, onProgress){
+  for(let i = 0; i < parts.length; i++){
+    while(conn.dataChannel && conn.dataChannel.bufferedAmount > 90000){
+      await sleep(40);
+      if(!conn.open) throw new Error('closed');
+    }
+    if(!conn.open) throw new Error('closed');
+    connSend(conn, { t: 'clip', id, i, n: parts.length, d: parts[i] });
+    if(onProgress) onProgress((i + 1) / parts.length);
+  }
 }
 
 /* 產生極短的靜音 WAV（用來在使用者點擊時解鎖 audio 元素） */
@@ -833,7 +976,7 @@ function initSfx(){
   }catch(e){}
 }
 function applyVolume(){
-  try{ audio.volume = VOL; audio.muted = VOL === 0; }catch(e){}
+  try{ audio.volume = VOL; audio.muted = VOL === 0 || !!C.deaf; }catch(e){}
   const pct = Math.round(VOL * 100);
   const icon = VOL === 0 ? '🔇' : VOL < 0.4 ? '🔈' : VOL < 0.75 ? '🔉' : '🔊';
   document.querySelectorAll('.volRange').forEach(r => { if(+r.value !== pct) r.value = pct; });
@@ -905,8 +1048,14 @@ function jsonp(url, ms){
     document.head.appendChild(s);
   });
 }
-async function itunesSearch(term, country){
-  const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&limit=25&country=${country}`;
+function itunesSearch(term, country, limit){
+  return itunesGet(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&limit=${limit || 25}&country=${country}`);
+}
+/* 用歌手編號查，或用歌曲編號查單曲 */
+function itunesLookup(id, country, songs){
+  return itunesGet(`https://itunes.apple.com/lookup?id=${id}${songs ? '&entity=song&limit=200' : ''}&country=${country}`);
+}
+async function itunesGet(url){
   try{
     const r = await fetchTimeout(url, 7000);
     if(!r.ok) throw new Error('HTTP ' + r.status);
@@ -917,7 +1066,7 @@ async function itunesSearch(term, country){
       const j = await jsonp(url, 8000);
       return (j && Array.isArray(j.results)) ? j.results : [];
     }catch(e2){
-      console.warn('iTunes 搜尋失敗', term, country, e2);
+      console.warn('iTunes 搜尋失敗', url, e2);
       return [];
     }
   }
@@ -972,18 +1121,31 @@ function aceResults(results){
     seen.add(k);
     (plain ? good : rest).push(song);
   }
-  return good.concat(rest).slice(0, 5);
+  return good.concat(rest).slice(0, 200);
 }
 /* 房主端會重新檢查玩家送來的歌：只接受 Apple 的試聽檔與封面網址 */
+const CLIP_ID_RE = /^[a-z0-9]{8,24}$/;
+function appleUrl(u){ return /^https:\/\/[a-z0-9.-]+\.(apple|mzstatic)\.com\/[^\s"'<>\\]+$/i.test(u); }
 function validAce(s){
   if(!s || typeof s !== 'object') return null;
   const id = Number(s.id), str = (v, n) => String(v == null ? '' : v).slice(0, n);
-  const title = str(s.title, 200).trim(), url = str(s.url, 600), art = str(s.art, 600);
-  if(!Number.isSafeInteger(id) || id <= 0 || !title) return null;
-  if(!/^https:\/\/[a-z0-9.-]+\.(apple|mzstatic)\.com\/[^\s"'<>\\]+$/i.test(url)) return null;
+  const title = str(s.title, 200).trim(), art = str(s.art, 600);
+  const clip = CLIP_ID_RE.test(s.clip || '') ? s.clip : '';           // 玩家自己的音檔片段
+  const url = clip ? 'clip:' + clip : str(s.url, 600), url0 = str(s.url0, 600);
+  if(!Number.isSafeInteger(id) || (clip ? id >= 0 : id <= 0) || !title || !titleKey(title)) return null;
+  if(!clip && !appleUrl(url)) return null;
+  // 播放段落：至少 5 秒、不超過 30 秒；等於整段就不記
+  let seg = null;
+  if(Array.isArray(s.seg)){
+    const a = Math.round(Number(s.seg[0]) * 10) / 10, b = Math.round(Number(s.seg[1]) * 10) / 10;
+    if(a >= 0 && b <= 30 && b - a >= 4.9 && (clip || a > 0 || b < 29.5)) seg = [a, b];
+  }
+  if(clip && !seg) return null;
   return {
-    id, title, clean: cleanTitle(title), key: titleKey(title), artist: str(s.artist, 200), album: str(s.album, 200),
-    art: /^https:\/\/[a-z0-9.-]+\.mzstatic\.com\/[^\s"'<>\\]+$/i.test(art) ? art : '', url, genre: str(s.genre, 60), kw: '', ace: true
+    id, title, clean: cleanTitle(title), key: titleKey(title), artist: str(s.artist, 200).trim(), album: str(s.album, 200),
+    art: /^https:\/\/[a-z0-9.-]+\.mzstatic\.com\/[^\s"'<>\\]+$/i.test(art) ? art : '', url, genre: str(s.genre, 60), kw: '', ace: true,
+    alts: (Array.isArray(s.alts) ? s.alts : []).slice(0, 6).map(t => str(t, 80).trim()).filter(t => titleKey(t)),      // 同歌手的其他歌名，拿來當干擾選項
+    seg, clip, inst: !clip && !!s.inst, url0: !clip && s.inst && appleUrl(url0) ? url0 : ''
   };
 }
 function sameArtist(a, b){
@@ -995,7 +1157,7 @@ function mergeSongs(a, b){
   const ids = new Set(a.map(s => s.id));
   const out = a.slice();
   for(const s of b){
-    if(keys.has(s.key) || ids.has(s.id)) continue;
+    if(keys.has(s.key) || (s.id && ids.has(s.id))) continue;
     keys.add(s.key); ids.add(s.id);
     out.push(s);
   }
@@ -1026,16 +1188,16 @@ function matchInstrumental(results, song){
     else if(longTitle) ok.push(r);
   }
   const pool = (good.length ? good : ok).slice(0, 5);
-  return pool.length ? pool[Math.floor(Math.random() * pool.length)].previewUrl : null;
+  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
 }
-async function findInstrumental(song, alive){
+async function findInstrumental(song, alive, quick){
   const head = shuffle(INST_SUFFIX.slice(0, 2));
   const country = KANA_RE.test(song.title + song.artist) || jpKeyword(song.kw) || /日本|j-pop|anime|動畫|アニメ/i.test(song.genre) ? 'JP' : 'TW';
   for(const suf of head.concat(INST_SUFFIX.slice(2))){
     if(!alive()) return null;
-    const url = matchInstrumental(await itunesSearch(song.clean + ' ' + suf, country), song);
-    if(url) return url;
-    await sleep(3200);              // iTunes 約每分鐘 20 次上限，慢慢查
+    const hit = matchInstrumental(await itunesSearch(song.clean + ' ' + suf, country), song);
+    if(hit) return hit;
+    await sleep(quick ? 300 : 3200);              // iTunes 約每分鐘 20 次上限，慢慢查
   }
   return null;
 }
@@ -1043,7 +1205,7 @@ async function findInstrumental(song, alive){
 /* =====================================================================
  *  網路狀態
  * ===================================================================== */
-const net = { isHost: false, peer: null, hostConn: null, conns: {}, room: '', myName: '' };
+const net = { quiet: 0, isHost: false, peer: null, hostConn: null, conns: {}, room: '', myName: '' };
 
 function sendToHost(msg){
   if(net.isHost){ setTimeout(() => H.handle('__host__', msg), 0); return; }
@@ -1058,7 +1220,8 @@ function newStats(){ return { ok: 0, bad: 0, fast: 0, early: 0, jams: 0, follows
 const H = {
   players: {}, phase: 'lobby', pools: {}, allSongs: [], questions: [], qCount: DEFAULT_Q, rules: sanitizeRules(null),
   qi: -1, cur: null, timers: {}, lastTick: 0, lastReveal: null, lastEnd: null, started: false,
-  aces: [], acePools: {}, gameId: 0, wheelAt: {}, speedAt: {}, allinFrom: 999, inst: {}, instCand: [], instTarget: 0, jamsNext: {}, jamBy: new Set(),
+  aces: [], acePools: {}, gameId: 0, wheelAt: {}, speedAt: {}, allinFrom: 999, inst: {}, instCand: [], instTarget: 0, jamsNext: {},
+  shares: {}, bonus: [], clips: {}, buildText: '', token: '', lastSnap: 0,
 
   init(){
     if(this.started) return;
@@ -1094,14 +1257,16 @@ const H = {
       .map(p => ({
         name: p.name, score: p.score, online: p.online, ready: p.ready, isHost: p.isHost, streak: p.streak,
         locked: !!(c && c.locked.has(p.name)),
+        fw: p.stats.follows,
         flag: c && this.phase !== 'pre' ? (c.x2.has(p.name) ? '2x' : c.bets[p.name] ? '💰' : '') : ''
       }))
       .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
   },
-  aceCount(){ return this.list().filter(p => p.ace).length; },
+  aceCount(){ return this.list().reduce((n, p) => n + p.aces.length, 0); },
   kwCount(){ return this.list().reduce((n, p) => n + p.kws.length, 0); },
   broadcastPlayers(){
     this.broadcast({ t: 'players', players: this.playersList(), kwCount: this.kwCount(), aceCount: this.aceCount(), qCount: this.qCount, rules: this.rules });
+    if(this.phase === 'lobby' || this.phase === 'ended') this.snap();
   },
   clearTimers(){ for(const k in this.timers) clearTimeout(this.timers[k]); this.timers = {}; },
 
@@ -1128,7 +1293,7 @@ const H = {
         break;
       case 'kw': {
         if(!idle) return;
-        const list = (Array.isArray(msg.list) ? msg.list : []).map(s => String(s || '').trim().slice(0, 40)).filter(Boolean).slice(0, p.ace ? KW_MAX - 1 : KW_MAX);
+        const list = (Array.isArray(msg.list) ? msg.list : []).map(s => String(s || '').trim().slice(0, 40)).filter(Boolean).slice(0, KW_MAX);
         p.kws = list;
         this.sendTo(name, { t: 'kwAck', n: list.length });
         this.broadcastPlayers();
@@ -1136,14 +1301,23 @@ const H = {
       }
       case 'ace': {
         if(!idle) return;
-        const song = msg.song ? validAce(msg.song) : null;
-        if(msg.song && !song) return this.sendTo(name, { t: 'notice', text: '這首歌無法指定，請換一首' });
-        p.ace = song;
-        if(song) p.kws = p.kws.slice(0, KW_MAX - 1);        // 犧牲 1 格換必出
-        this.sendTo(name, { t: 'aceAck', ace: this.aceInfo(p), n: p.kws.length });
-        this.broadcastPlayers();
+        const song = validAce(msg.song);
+        if(!song || (song.clip && !(this.clips[song.clip] && this.clips[song.clip].by === name && this.clips[song.clip].got === this.clips[song.clip].n))) return this.sendTo(name, { t: 'notice', text: '這首歌無法指定，請換一首' });
+        const at = p.aces.findIndex(a => a.id === song.id);
+        if(at < 0 && p.aces.length >= ACE_MAX) return this.sendTo(name, { t: 'notice', text: `王牌最多 ${ACE_MAX} 首，先取消一首吧` });
+        if(at >= 0) p.aces[at] = song; else p.aces.push(song);
+        this.sendAces(p, at >= 0 ? 'edit' : 'add');
         break;
       }
+      case 'aceDel': {
+        if(!idle) return;
+        p.aces = p.aces.filter(a => a.id !== Number(msg.id));
+        this.sendAces(p, 'del');
+        break;
+      }
+      case 'clip': if(idle) this.onClip(name, msg); break;
+      case 'item': this.onUseItem(name, msg); break;
+      case 'leave': this.onLeave(p); break;
       case 'loaded':
         if(this.cur && msg.qi === this.qi){ this.cur.loaded.add(name); this.tryStart(); }
         break;
@@ -1151,7 +1325,6 @@ const H = {
       case 'bet': this.onBet(name, msg); break;
       case 'answer': this.onAnswer(name, msg.qi, Number(msg.choice)); break;
       case 'follow': this.onFollow(name, msg.qi, String(msg.target)); break;
-      case 'jam': this.onJam(name, String(msg.target)); break;
       case 'dm': this.onTaunt(p, cleanDm(msg.text, DM_FREE_MAX)); break;
       case 'songEnded':
         if(p.isHost && msg.qi === this.qi && this.phase === 'playing' && this.cur && this.cur.pos > 5 && this.rules.mode === 'buzz') this.reveal(null);
@@ -1167,11 +1340,57 @@ const H = {
         }
         break;
       case 'start': if(p.isHost) this.startGame(); break;
-      case 'again': if(p.isHost) this.playAgain(); break;
+      case 'again': if(p.isHost && this.phase === 'ended') this.toLobby(); break;
+      case 'toLobby': if(p.isHost && this.phase !== 'lobby') this.toLobby(true); break;
+      case 'close': if(p.isHost) this.broadcast({ t: 'closed' }); break;
     }
   },
 
-  aceInfo(p){ return p.ace ? { title: p.ace.title, artist: p.ace.artist, art: p.ace.art } : null; },
+  aceInfo(p){ return p.aces.map(a => ({ id: a.id, title: a.title, artist: a.artist, album: a.album, art: a.art, url: a.url, url0: a.url0, genre: a.genre, seg: a.seg, inst: a.inst, clip: a.clip, alts: a.alts })); },
+  sendAces(p, act){
+    const used = new Set(this.list().flatMap(o => o.aces.map(a => a.clip)));
+    for(const id in this.clips) if(this.clips[id].by === p.name && !used.has(id)) delete this.clips[id];
+    this.sendTo(p.name, { t: 'aceAck', aces: this.aceInfo(p), act });
+    this.broadcastPlayers();
+  },
+  /* 收玩家自己的音檔片段：分段傳來，全部到齊才算數 */
+  onClip(name, m){
+    const n = Number(m.n), i = Number(m.i);
+    if(!CLIP_ID_RE.test(m.id || '') || !Number.isInteger(n) || n < 1 || n > CLIP_CHUNKS || !Number.isInteger(i) || i < 0 || i >= n) return;
+    if(typeof m.d !== 'string' || m.d.length > CLIP_CHUNK || !/^[A-Za-z0-9+/=]*$/.test(m.d)) return;
+    let c = Object.prototype.hasOwnProperty.call(this.clips, m.id) ? this.clips[m.id] : null;
+    if(!c){
+      const mine = Object.values(this.clips).filter(x => x.by === name);
+      if(mine.length >= ACE_MAX + 2) return;
+      c = this.clips[m.id] = { by: name, n, parts: [], got: 0 };
+    }
+    if(c.by !== name || c.n !== n || c.parts[i] !== undefined) return;
+    c.parts[i] = m.d; c.got++;
+  },
+  /* 接下來三題有自己音檔的，提前送給每個人 */
+  pushClips(){
+    for(let i = Math.max(0, this.qi); i < Math.min(this.questions.length, this.qi + 3); i++){
+      const id = this.questions[i].clip;
+      if(!id || !this.clips[id]) continue;
+      for(const p of this.list()){
+        if(!p.online || p.peerId === '__host__' || p.clipSent.has(id)) continue;
+        p.clipSent.add(id);
+        const conn = (net.conns[p.peerId] || {}).conn, sent = p.clipSent;
+        if(conn) sendClip(conn, id, this.clips[id].parts).catch(() => sent.delete(id));
+      }
+    }
+  },
+  onLeave(p){
+    if(p.isHost) return;
+    const c = net.conns[p.peerId];
+    delete net.conns[p.peerId];
+    p.online = false;
+    p.left = true;
+    if(this.phase === 'lobby' || this.phase === 'ended') delete this.players[p.name];
+    this.broadcastPlayers();
+    this.afterPlayerLeft();
+    if(c && c.conn) setTimeout(() => { try{ c.conn.close(); }catch(e){} }, 300);
+  },
   onJoin(pid, msg){
     const name = String(msg.name || '').trim().slice(0, 12);
     if(!name) return this.sendToPid(pid, { t: 'reject', reason: '暱稱不可空白' });
@@ -1189,16 +1408,19 @@ const H = {
       }
       restored = !isHostSelf;
     }else{
-      p = { name, score: 0, isHost: isHostSelf, kws: [], ace: null, streak: 0, stats: newStats(), jamsUsed: 0, lastDm: 0, avatar: EMOJIS[0] };
+      p = { name, score: 0, isHost: isHostSelf, kws: [], aces: [], streak: 0, stats: newStats(), items: [], shield: false, gift: 0, lastDm: 0, avatar: EMOJIS[0] };
+      if(this.cur) this.dealItems(p);                       // 中途加入也有開局道具
       Object.defineProperty(this.players, name, { value: p, enumerable: true, configurable: true, writable: true });
     }
+    p.left = false;
     p.peerId = pid;
+    p.clipSent = new Set();
     p.online = true;
     p.lastSeen = Date.now();
     p.ready = !!msg.ready;
     if(validAvatar(msg.avatar)) p.avatar = msg.avatar;
     net.conns[pid].name = name;
-    this.sendToPid(pid, { t: 'welcome', name, room: net.room, phase: this.phase, myKw: p.kws.length, ace: this.aceInfo(p), restored, score: p.score });
+    this.sendToPid(pid, { t: 'welcome', name, room: net.room, phase: this.phase, myKw: p.kws.length, aces: this.aceInfo(p), restored, score: p.score });
     // 頭像逐張分開送，避免單則訊息超過 PeerJS 上限
     for(const o of this.list()) if(o !== p) this.sendTo(name, { t: 'av', name: o.name, a: o.avatar });
     this.broadcast({ t: 'av', name, a: p.avatar });
@@ -1236,10 +1458,14 @@ const H = {
   syncTo(name){
     const ph = this.phase, c = this.cur;
     if(ph === 'lobby') return;
-    if(ph === 'building') return this.sendTo(name, { t: 'building', text: '房主正在建立題庫…' });
+    if(ph === 'building') return this.sendTo(name, { t: 'building', text: this.buildText || '房主正在建立題庫…' });
     if(ph === 'ended'){ if(this.lastEnd) this.lastEnd.forEach(m => this.sendTo(name, m)); return; }
     if(!c) return;
+    this.sendItems(this.players[name]);
     this.sendTo(name, this.qMsg(true));
+    this.pushClips();
+    if(c.cuts[name]) this.sendTo(name, { t: 'cut', qi: this.qi, idx: c.cuts[name] });
+    if(c.peeks.has(name) && !c.hints.length) this.sendTo(name, { t: 'hint', qi: this.qi, level: 1, text: this.hint1() });
     c.hints.forEach((h, i) => this.sendTo(name, { t: 'hint', qi: this.qi, level: i + 1, text: h }));
     if(ph === 'countdown') this.sendTo(name, { t: 'countdown', qi: this.qi, ms: Math.max(0, c.cdEnd - Date.now()) });
     else if(ph === 'playing'){
@@ -1253,29 +1479,42 @@ const H = {
   async startGame(){
     if(this.phase !== 'lobby') return;
     this.phase = 'building';
-    this.gameId++;
-    let kws = [];
-    const seen = new Set();
-    for(const p of this.list()){
-      for(const raw of p.kws){
-        const k = findAlias(raw) || raw;                    // 中文譯名／簡稱自動換成日文搜尋詞
-        const key = k.toLowerCase();
-        if(!seen.has(key)){ seen.add(key); kws.push(k); }
-      }
-    }
-    // 王牌指定曲：必定進歌單（同一首被多人指定只出一次）
+    this.buildText = '';
+    const gid = ++this.gameId;
+    // 王牌指定曲：必定進歌單、另外加在題數之外（同一首被多人指定只出一次）
     const aces = [];
-    for(const p of this.list()) if(p.ace && !aces.some(a => a.id === p.ace.id || (a.key === p.ace.key && sameArtist(a.artist, p.ace.artist)))) aces.push(p.ace);
+    for(const p of this.list()) for(const x of p.aces) if(!aces.some(a => a.id === x.id || (a.key === x.key && sameArtist(a.artist, x.artist)))) aces.push(x);
     this.aces = aces;
-    // 網站加碼：額外隨機抽 1～3 部動畫；玩家投的少於 3 組時，再多補動畫湊到至少 6 組
+    // 每個人輪流各出一組關鍵字，不會因為有人投得多就把別人擠掉
+    const seen = new Map(), kws = [];
+    this.shares = {};
+    const people = shuffle(this.list()).map(p => ({ name: p.name, ks: shuffle(p.kws.map(raw => findAlias(raw) || raw)) })).filter(x => x.ks.length);
     let bonusN = 1 + Math.floor(Math.random() * 3);
-    if(kws.length < 3) bonusN = Math.max(bonusN, 6 - kws.length);
+    const total = new Set(people.flatMap(x => x.ks.map(k => k.toLowerCase()))).size;
+    if(people.length < 2) bonusN = Math.max(bonusN, 6 - total);     // 投的人太少時，多補幾部動畫
+    for(let more = true; more;){
+      more = false;
+      for(const x of people){
+        if(!x.ks.length) continue;
+        const k = x.ks.shift(), key = k.toLowerCase();              // 中文譯名／簡稱已換成日文搜尋詞
+        if(!seen.has(key)){
+          if(kws.length >= KW_SEARCH_MAX - bonusN) continue;
+          seen.set(key, k); kws.push(k);
+        }
+        const mine = this.shares[x.name] = this.shares[x.name] || [];
+        if(!mine.includes(seen.get(key))) mine.push(seen.get(key));
+        more = true;
+      }
+      if(people.some(x => x.ks.length)) more = true;
+    }
+    // 網站加碼：額外隨機抽幾部動畫
     const bonus = [];
     for(const k of shuffle(SURPRISE)){
       if(bonus.length >= bonusN) break;
-      if(!seen.has(k.toLowerCase())){ seen.add(k.toLowerCase()); bonus.push(k); }
+      if(!seen.has(k.toLowerCase())){ seen.set(k.toLowerCase(), k); bonus.push(k); }
     }
-    kws = shuffle(kws).slice(0, 16 - bonus.length).concat(bonus);
+    this.bonus = bonus;
+    kws.push(...bonus);
     this.broadcast({ t: 'building', text: `${aces.length ? `王牌指定曲 ${aces.length} 首＋` : ''}盲投池 ${kws.length - bonus.length} 組＋網站神秘動畫加碼 ${bonus.length} 部，開始抓歌…` });
     try{
       await this.buildLibrary(kws, new Set(bonus));
@@ -1283,6 +1522,7 @@ const H = {
       console.error(e);
       this.questions = [];
     }
+    if(gid !== this.gameId) return;                         // 抓歌抓到一半房主按了返回大廳
     const distinct = new Set(this.allSongs.map(s => s.key)).size;
     if(this.questions.length < 4 || distinct < 4){
       this.phase = 'lobby';
@@ -1290,10 +1530,12 @@ const H = {
       this.broadcastPlayers();
       return;
     }
-    if(this.questions.length < this.qCount){
+    const normal = this.questions.filter(s => !s.ace).length;
+    if(normal < this.qCount){
       this.broadcast({ t: 'notice', text: `可用的歌不夠 ${this.qCount} 首，本局改為 ${this.questions.length} 題（多投幾個關鍵字可以出更多題）` });
     }
-    for(const p of this.list()){ p.score = 0; p.streak = 0; p.stats = newStats(); p.jamsUsed = 0; }
+    this.questions = this.questions.map(s => Object.assign({}, s, { opts: this.makeOptions(s) }));   // 選項先排好，救回房間時不必重抓
+    for(const p of this.list()){ p.score = 0; p.streak = 0; p.stats = newStats(); p.clipSent = new Set(); this.dealItems(p); this.sendItems(p); }
     this.planGame();
     this.jamsNext = {};
     this.qi = -1;
@@ -1304,6 +1546,7 @@ const H = {
   },
   async buildLibrary(kws, bonusSet){
     bonusSet = bonusSet || new Set();
+    const gid = this.gameId, gone = () => gid !== this.gameId;   // 中途返回大廳：舊的抓歌工作要安靜結束
     const pools = {};
     const queue = kws.slice();
     let done = 0;
@@ -1315,20 +1558,32 @@ const H = {
         // （TW 商店常把日文歌名改成羅馬拼音，所以 JP 找不到 4 首才補 TW）
         const jpFirst = isBonus || jpKeyword(kw);
         const order = jpFirst ? ['JP', 'TW'] : ['TW', 'JP'];
-        let list = filterSongs(await itunesSearch(kw, order[0]), kw, isBonus);
+        let list = filterSongs(await itunesSearch(kw, order[0], SEARCH_LIMIT), kw, isBonus);
         const needMore = jpFirst ? list.length < 4 : list.length < 10;
         if(needMore){
-          const more = filterSongs(await itunesSearch(kw, order[1]), kw, isBonus);
+          const more = filterSongs(await itunesSearch(kw, order[1], SEARCH_LIMIT), kw, isBonus);
           list = mergeSongs(list, more);
         }
-        // 網站加碼只取最熱門的前 8 首，避免冷門歌
-        if(isBonus) list = list.slice(0, 8);
+        // 越後面越冷門：網站加碼取前 10 首，玩家投的取前 60 首
+        list = list.slice(0, isBonus ? 10 : 60);
         pools[kw] = list;
         done++;
+        if(gone()) return;
         this.broadcast({ t: 'building', text: `抓歌中… ${done} / ${kws.length} 組關鍵字完成` });
       }
     };
     await Promise.all([worker(), worker(), worker()]);
+    // 偶爾被限流會整組抓不到，等一下再試一次，免得某個人的歌整組消失
+    if(gone()) return;
+    const empty = kws.filter(k => !pools[k].length && !bonusSet.has(k));
+    if(empty.length){
+      await sleep(4000);
+      done -= empty.length;
+      if(gone()) return;
+      queue.push(...empty);
+      await worker();
+      if(gone()) return;
+    }
     this.pools = pools;
     const all = [];
     const ids = new Set();
@@ -1340,57 +1595,69 @@ const H = {
     for(const a of this.aces) if(!ids.has(a.id)){ ids.add(a.id); all.push(a); }
     this.allSongs = all;
     await this.buildAcePools();
-    this.questions = this.pickQuestions(pools, new Set(loadRecent()));
+    if(gone()) return;
+    this.questions = this.pickQuestions(new Set(loadRecent()));
   },
   /* 王牌曲的干擾選項用同歌手的歌，才不會一眼看穿；題庫裡不夠才多查一次 */
   async buildAcePools(){
     this.acePools = {};
-    const queue = this.aces.slice();
+    const queue = this.aces.slice(), asked = {};            // 同一位歌手只查一次
     const worker = async () => {
       while(queue.length){
         const a = queue.shift();
         const same = list => list.filter(s => s.key !== a.key && sameArtist(s.artist, a.artist));
-        let pool = same(this.allSongs);
+        let pool = mergeSongs(same(this.allSongs), a.alts.map(t => ({ clean: cleanTitle(t), key: titleKey(t) })).filter(s => s.key !== a.key));
         if(new Set(pool.map(s => s.key)).size < 3 && a.artist){
           const jp = KANA_RE.test(a.title + a.artist) || /j-pop|日本|anime|動畫|アニメ/i.test(a.genre);
-          pool = mergeSongs(pool, same(filterSongs(await itunesSearch(a.artist, jp ? 'JP' : 'TW'), a.artist, false)));
+          const k = kwNorm(a.artist);
+          asked[k] = asked[k] || itunesSearch(a.artist, jp ? 'JP' : 'TW');
+          pool = mergeSongs(pool, same(filterSongs(await asked[k], a.artist, false)));
         }
         this.acePools[a.id] = pool;
       }
     };
     await Promise.all([worker(), worker(), worker()]);
   },
-  /* 各關鍵字打亂後輪流抽，優先避開近期玩過的歌曲，最後整體再打亂 */
-  pickQuestions(pools, recent){
-    const kwList = shuffle(Object.keys(pools).filter(k => pools[k].length));
-    const fresh = {}, stale = {};
-    for(const k of kwList){
-      const sh = shuffle(pools[k]);
-      fresh[k] = sh.filter(s => !recent.has(s.id));
-      stale[k] = sh.filter(s => recent.has(s.id));
+  /* 按「人」輪流抽，每個投歌的人題數最多差 1；優先避開近期玩過的歌，最後加上王牌再整體打亂 */
+  pickQuestions(recent){
+    const usedIds = new Set(this.aces.map(s => s.id)), usedKeys = new Set(this.aces.map(s => s.key));
+    const bags = {};
+    for(const k in this.pools){
+      const sh = shuffle(this.pools[k]);
+      bags[k] = [sh.filter(s => !recent.has(s.id)), sh.filter(s => recent.has(s.id))];
     }
-    const chosen = this.aces.slice();                       // 王牌指定曲保證入選（不受近期玩過影響）
-    const usedIds = new Set(chosen.map(s => s.id)), usedKeys = new Set(chosen.map(s => s.key));
-    const take = src => {
-      let progress = true;
-      while(chosen.length < this.qCount && progress){
-        progress = false;
-        for(const k of kwList){
-          if(chosen.length >= this.qCount) break;
-          const arr = src[k];
-          while(arr.length){
-            const s = arr.shift();
-            if(usedIds.has(s.id) || usedKeys.has(s.key)) continue;
-            chosen.push(s); usedIds.add(s.id); usedKeys.add(s.key);
-            progress = true;
-            break;
-          }
+    const draw = src => {                                    // 從這個來源的下一組關鍵字抽一首
+      for(const lv of [0, 1]) for(let j = 0; j < src.ks.length; j++){
+        const at = (src.i + j) % src.ks.length, arr = (bags[src.ks[at]] || [[], []])[lv];
+        while(arr.length){
+          const s = arr.shift();
+          if(usedIds.has(s.id) || usedKeys.has(s.key)) continue;
+          usedIds.add(s.id); usedKeys.add(s.key);
+          src.i = at + 1;
+          return s;
         }
       }
+      return null;
     };
-    take(fresh);
-    take(stale);
-    return shuffle(chosen);
+    const people = shuffle(Object.keys(this.shares)).map(name => ({ ks: shuffle(this.shares[name]), i: 0, n: 0, done: false }));
+    const extra = { ks: shuffle(this.bonus), i: 0 };
+    const N = this.qCount, chosen = [];
+    const quota = people.length > 1 ? Math.min(3, this.bonus.length) : people.length ? Math.ceil(N / 2) : N;
+    const round = max => {                                   // 每次都輪到目前題數最少的人
+      while(chosen.length < max){
+        const p = people.filter(x => !x.done).sort((x, y) => x.n - y.n)[0];
+        if(!p) break;
+        const s = draw(p);
+        if(s){ chosen.push(s); p.n++; } else p.done = true;
+      }
+    };
+    round(N - quota);
+    while(chosen.length < N){ const s = draw(extra); if(!s) break; chosen.push(s); }
+    round(N);
+    const all = shuffle(chosen.concat(this.aces));
+    const k = all.findIndex(s => !s.clip);                    // 第一題不放自己的音檔，留時間傳給大家
+    if(all.length && all[0].clip && k > 0) [all[0], all[k]] = [all[k], all[0]];
+    return all;
   },
   /* 安排特殊回合：All-in（最後 1～2 題）、命運輪盤（每 3～4 題）、1.5 倍速、伴奏候選 */
   planGame(){
@@ -1421,8 +1688,8 @@ const H = {
       if(gid !== this.gameId || got >= this.instTarget) return;
       const alive = () => gid === this.gameId && i > this.qi;
       if(!alive()) continue;
-      const url = await findInstrumental(this.questions[i], alive);
-      if(url && alive()){ this.inst[i] = url; got++; }
+      const hit = await findInstrumental(this.questions[i], alive);
+      if(hit && alive()){ this.inst[i] = hit.previewUrl; got++; }
       await sleep(3000);
     }
   },
@@ -1439,7 +1706,7 @@ const H = {
       }
     };
     if(ans.ace) add(this.acePools[ans.id] || []);
-    add((this.pools[ans.kw] || []).slice(0, 10).filter(s => s.id !== ans.id));
+    add((this.pools[ans.kw] || []).slice(0, 25).filter(s => s.id !== ans.id));
     if(picks.length < 3 && ans.genre) add(this.allSongs.filter(s => s.id !== ans.id && s.genre === ans.genre));
     if(picks.length < 3) add(this.allSongs.filter(s => s.id !== ans.id));
     const opts = shuffle([ans].concat(picks));
@@ -1449,7 +1716,7 @@ const H = {
     const c = this.cur;
     return {
       t: 'q', late: !!late, qi: this.qi, total: this.questions.length, url: c.url, titles: c.titles, mode: this.rules.mode,
-      rate: c.rate, inst: c.inst, double: c.double, allin: c.allin, wheel: c.wheel, x2: c.offerX2, follow: this.rules.follow,
+      rate: c.rate, inst: c.inst, double: c.double, allin: c.allin, wheel: c.wheel, x2: c.offerX2, follow: this.rules.follow && !c.allin, seg: c.song.seg || null,
       preMs: this.phase === 'pre' ? Math.max(0, c.preEnd - Date.now()) : 0,
       eliminated: c.eliminated.slice(), locked: [...c.locked], jams: c.jams
     };
@@ -1461,27 +1728,38 @@ const H = {
     this.qi++;
     if(this.qi >= this.questions.length) return this.endGame();
     const i = this.qi, R = this.rules, song = this.questions[i], n = this.questions.length;
-    const { titles, correct } = this.makeOptions(song);
+    const { titles, correct } = song.opts || this.makeOptions(song);
+    this.snap(i);
+    const blocked = [];
+    for(const t in this.jamsNext){
+      const p = this.players[t];
+      if(!p || !p.shield) continue;
+      p.shield = false;
+      blocked.push(`🛡️ ${t} 擋掉了 ${this.jamsNext[t].by} 的干擾！`);
+      delete this.jamsNext[t];
+      this.sendItems(p);
+    }
     const allin = i >= this.allinFrom;
     const wheel = this.wheelAt[i] || null;
     const offerX2 = R.mode === 'buzz' && R.x2 && !allin;
     const preMs = allin ? PRE_ALLIN_MS : (offerX2 ? PRE_X2_MS : wheel ? 1500 : 0) + (wheel ? WHEEL_SPIN_MS : 0);
     this.cur = {
-      song, titles, correct, wheel, allin, offerX2, inst: !!this.inst[i], url: this.inst[i] || song.url,
+      song, titles, correct, wheel, allin, offerX2, inst: !!this.inst[i] || !!song.inst, url: this.inst[i] || song.url,
       double: i >= n - 3, rate: this.speedAt[i] ? 1.5 : 1,
       locked: new Set(), loaded: new Set(), eliminated: [], hints: [], decided: new Set(),
-      x2: new Set(), bets: {}, answers: {}, deltas: {}, jams: this.jamsNext,
+      x2: new Set(), bets: {}, answers: {}, deltas: {}, jams: this.jamsNext, cuts: {}, peeks: new Set(), dbl: new Set(), safe: new Set(), helped: {}, gifts: {},
       preDone: preMs === 0, loadTimeout: false, preEnd: Date.now() + preMs,
       pos: 0, playedMs: 0, silent: false, cdEnd: 0
     };
     this.jamsNext = {};
-    this.jamBy = new Set();
     this.lastReveal = null;
     this.phase = 'pre';
     this.broadcast(this.qMsg(false));
+    blocked.forEach(text => this.broadcast({ t: 'notice', text }));
     this.broadcastPlayers();
+    this.pushClips();
     if(preMs) this.timers.pre = setTimeout(() => { this.cur.preDone = true; this.tryStart(); }, preMs + 250);
-    this.timers.load = setTimeout(() => { this.cur.loadTimeout = true; this.tryStart(); }, 3000);   // 預載保底 3 秒
+    this.timers.load = setTimeout(() => { this.cur.loadTimeout = true; this.tryStart(); }, song.clip ? 9000 : 3000);   // 預載保底 3 秒（自己的音檔要傳，多等一點）
   },
   /* 盲押 2x／All-in：所有人都選好就提早開始 */
   onX2(name, msg){
@@ -1493,7 +1771,7 @@ const H = {
   },
   onBet(name, msg){
     const c = this.cur, pct = Number(msg.pct);
-    if(this.phase !== 'pre' || !c || msg.qi !== this.qi || !c.allin || c.decided.has(name) || ![0, 50, 100].includes(pct)) return;
+    if(this.phase !== 'pre' || !c || msg.qi !== this.qi || !c.allin || c.decided.has(name) || !BET_PCTS.includes(pct)) return;
     c.decided.add(name);
     const pool = this.players[name].score > 0 ? this.players[name].score : 100;   // 0 分以下給 100 分保底籌碼
     c.bets[name] = Math.round(pool * pct / 100);
@@ -1533,12 +1811,13 @@ const H = {
     }
     // 救命提示
     if(!c.silent){
-      if(c.hints.length < 1 && c.playedMs >= 10000) this.hint(`💡 提示 1：歌手是「${c.song.artist}」`);
-      if(c.hints.length < 2 && c.playedMs >= 17000) this.hint(`💡 提示 2：${lengthHint(c.song.clean)}`);
+      if(c.hints.length < 1 && c.playedMs >= 10000) this.hint(this.hint1());
+      if(c.hints.length < 2 && c.playedMs >= 17000) this.hint(`💡 提示 2（剩 ${LATE_BASE * (c.double ? 2 : 1)} 分）：${lengthHint(c.song.clean)}`);
     }
     if(this.rules.mode === 'race'){ if(c.playedMs >= RACE_MS + 350) this.reveal(null); }
     else if(c.pos >= MAX_POS || (c.silent && c.playedMs >= 12000)) this.reveal(null);
   },
+  hint1(){ const a = this.cur.song.artist; return a ? `💡 提示 1：歌手是「${a}」` : '💡 提示 1：這是玩家自己帶來的歌'; },
   hint(text){
     this.cur.hints.push(text);
     this.broadcast({ t: 'hint', qi: this.qi, level: this.cur.hints.length, text });
@@ -1547,6 +1826,7 @@ const H = {
   /* ---------- 作答與計分 ---------- */
   loseAmount(name){
     const c = this.cur, d = c.double ? 2 : 1;
+    if(c.safe.has(name)) return 0;
     if(c.bets[name]) return c.bets[name];
     const pen = (c.wheel === 'bomb' ? 200 : 50) * d;
     if(!c.x2.has(name)) return pen;
@@ -1562,7 +1842,7 @@ const H = {
     if(!Number.isInteger(choice) || choice < 0 || choice >= c.titles.length) return;
     if(c.eliminated.includes(choice)) return this.sendTo(name, { t: 'nack', qi });
     c.locked.add(name);
-    c.answers[name] = { choice, ms: Math.min(RACE_MS, c.playedMs) };
+    c.answers[name] = { choice, ms: Math.min(RACE_MS, c.playedMs), late: c.hints.length >= 2 };
     if(this.rules.mode === 'race'){
       this.broadcast(this.locksMsg());
       return this.checkAllDone();
@@ -1577,11 +1857,10 @@ const H = {
   },
   onFollow(name, qi, target){
     const c = this.cur;
-    if(!c || qi !== this.qi || this.phase !== 'playing' || this.rules.mode !== 'race' || !this.rules.follow) return;
+    if(!c || qi !== this.qi || this.phase !== 'playing' || this.rules.mode !== 'race' || !this.rules.follow || c.allin) return;
     if(name === target || c.locked.has(name) || !c.locked.has(target)) return;   // 只能跟已鎖定的人，不會形成循環
     c.locked.add(name);
-    c.answers[name] = { follow: target };
-    this.players[name].stats.follows++;
+    c.answers[name] = { follow: target, nth: ++this.players[name].stats.follows };
     this.broadcast(this.locksMsg());
     this.checkAllDone();
   },
@@ -1602,22 +1881,33 @@ const H = {
       if(memo[name]) return memo[name];
       const a = c.answers[name], bet = c.bets[name] || 0;
       let r;
+      const safe = c.safe.has(name), k = c.dbl.has(name) ? 2 : 1;
       if(!a) r = { ok: false, base: 0, delta: -bet };
       else if(a.follow){
         const t = calc(a.follow);
-        const base = Math.round(t.base / 2);
-        r = { ok: t.ok, base, delta: t.ok ? base + Math.round(bet / 2) : -(bet || 50 * d) };
+        const base = t.ok ? Math.round(t.base * followPct(a.nth) / 100) : 0;
+        r = { ok: t.ok, base, delta: t.ok ? base * k : safe ? 0 : -followPen(a.nth) * d };
       }else{
         const ok = a.choice === c.correct;
-        const base = ok ? (50 + Math.round(100 * (1 - a.ms / RACE_MS))) * d : 0;
-        r = { ok, base, delta: ok ? base + bet : -(bet || 50 * d) };
+        // 提示 2 出來後才答：底分只剩一點，押注贏的也減半
+        const base = ok ? (a.late ? LATE_BASE : 50 + Math.round(100 * (1 - a.ms / RACE_MS))) * d : 0;
+        r = { ok, base, delta: ok ? base * k + (a.late ? Math.round(bet / 2) : bet) : safe ? 0 : -(bet || 50 * d) };
       }
       return (memo[name] = r);
     };
     for(const p of this.list()){
       if(!p.online && !c.locked.has(p.name)) continue;
-      const r = calc(p.name);
+      const r = calc(p.name), a = c.answers[p.name];
       if(r.delta) this.award(p.name, r.delta);
+      if(a && a.follow && r.ok) c.helped[a.follow] = (c.helped[a.follow] || 0) + 1;
+    }
+    // 被跟的人答對：每人 +10（一題最多 +30），累積 3 次送一個道具
+    for(const n in c.helped){
+      const p = this.players[n];
+      this.award(n, 10 * Math.min(3, c.helped[n]));
+      p.gift += c.helped[n];
+      const got = this.payGifts(p);
+      if(got) c.gifts[n] = got;
     }
   },
   reveal(winner){
@@ -1628,8 +1918,8 @@ const H = {
     let rob = null;
     if(race) this.settleRace();
     else if(winner){
-      const d = c.double ? 2 : 1;
-      this.award(winner, 100 * d * (c.x2.has(winner) ? 2 : 1) + (c.bets[winner] || 0));
+      const d = c.double ? 2 : 1, late = c.answers[winner].late, bet = c.bets[winner] || 0;
+      this.award(winner, (late ? LATE_BASE : 100) * d * (c.x2.has(winner) ? 2 : 1) * (c.dbl.has(winner) ? 2 : 1) + (late ? Math.round(bet / 2) : bet));
       if(c.wheel === 'rob'){
         const top = this.list().filter(p => p.name !== winner).sort((a, b) => b.score - a.score)[0];
         const before = this.players[winner].score - c.deltas[winner];
@@ -1655,40 +1945,81 @@ const H = {
         }else{ st.bad++; p.streak = 0; }
       }else if(!(a && ok)) p.streak = 0;       // 跟單成功不增加也不中斷連勝
       if(c.bets[p.name] || c.x2.has(p.name)) st.bet += c.deltas[p.name] || 0;
-      results.push({ name: p.name, st: a ? (ok ? 'ok' : 'bad') : 'none', d: c.deltas[p.name] || 0, follow: (a && a.follow) || '', ms: a && !a.follow ? Math.round(a.ms) : 0 });
+      results.push({ name: p.name, st: a ? (ok ? 'ok' : 'bad') : 'none', d: c.deltas[p.name] || 0, follow: (a && a.follow) || '', ms: a && !a.follow ? Math.round(a.ms) : 0, help: c.helped[p.name] || 0, gift: c.gifts[p.name] || '' });
     }
     results.sort((x, y) => y.d - x.d);
     addRecent(s.id);
-    const last = this.qi >= this.questions.length - 1;
-    const jamFor = last ? [] : this.jamEligible();
-    const ms = jamFor.length ? 6500 : race ? 5500 : 4500;
+    const ms = this.rules.items || race ? 5500 : 4500;
     this.lastReveal = {
-      t: 'reveal', qi: this.qi, winner: winner || '', correct: c.correct, results, rob, jamFor, inst: c.inst,
-      song: { title: s.title, artist: s.artist, album: s.album, art: s.art }
+      t: 'reveal', qi: this.qi, winner: winner || '', correct: c.correct, results, rob, late: !!(winner && c.answers[winner].late), inst: c.inst,
+      song: this.songInfo(s)
     };
     this.broadcast(this.lastReveal);
     this.broadcastPlayers();
+    this.snap(this.qi + 1);
     this.timers.next = setTimeout(() => this.nextQuestion(), ms);
   },
 
-  /* ---------- 干擾道具 ---------- */
-  jamEligible(){
-    const on = this.list().filter(p => p.online);
-    if(this.rules.jam === 'off' || on.length < 2) return [];
-    if(this.rules.jam === 'once') return on.filter(p => p.jamsUsed < 1).map(p => p.name);
-    return on.sort((a, b) => b.score - a.score).slice(Math.ceil(on.length / 2)).map(p => p.name);
+  songInfo(s){ return { id: s.id, title: s.title, artist: s.artist, album: s.album, art: s.art, url: s.clip ? '' : s.url0 || s.url, genre: s.genre }; },
+
+  /* ---------- 道具 ---------- */
+  dealItems(p){
+    p.items = []; p.shield = false; p.gift = 0;
+    if(!this.rules.items) return;
+    for(let i = 0; i < ITEM_START; i++) this.giveItem(p);
   },
-  onJam(name, target){
-    if(this.phase !== 'reveal' || !this.lastReveal || !this.lastReveal.jamFor.includes(name) || this.jamBy.has(name)) return;
-    const t = Object.prototype.hasOwnProperty.call(this.players, target) && this.players[target];
-    if(!t || !t.online || target === name) return;
-    if(this.jamsNext[target]) return this.sendTo(name, { t: 'notice', text: `${target} 已經被別人盯上了，換一個吧` });
-    const kinds = Object.keys(JAMS);
-    this.jamsNext[target] = { by: name, type: kinds[Math.floor(Math.random() * kinds.length)] };
-    this.jamBy.add(name);
-    this.players[name].jamsUsed++;
-    this.players[name].stats.jams++;
-    this.sendTo(name, { t: 'jamOk', target });
+  giveItem(p){
+    const pool = Object.keys(ITEMS).filter(k => !p.items.includes(k));
+    const k = pool[Math.floor(Math.random() * pool.length)];
+    p.items.push(k);
+    return k;
+  },
+  /* 滿手時先記著，用掉道具後再補發 */
+  payGifts(p){
+    let got = '';
+    while(this.rules.items && p.gift >= GIFT_EVERY && p.items.length < ITEM_HOLD){ p.gift -= GIFT_EVERY; got = this.giveItem(p); }
+    if(got) this.sendItems(p, { gift: got });
+    return got;
+  },
+  sendItems(p, extra){ this.sendTo(p.name, Object.assign({ t: 'items', list: p.items.slice(), shield: p.shield }, extra)); },
+  onUseItem(name, msg){
+    const p = this.players[name], c = this.cur, ph = this.phase, k = String(msg.item);
+    const no = text => this.sendTo(name, { t: 'notice', text });
+    if(!c || !this.rules.items || msg.qi !== this.qi || !p.items.includes(k) || !['pre', 'countdown', 'playing', 'reveal'].includes(ph)) return;
+    const it = ITEMS[k];
+    let target = '';
+    if(it.atk){
+      target = String(msg.target);
+      const t = Object.prototype.hasOwnProperty.call(this.players, target) && this.players[target];
+      if(!t || !t.online || t === p) return;
+      if(this.qi >= this.questions.length - 1) return no('這是最後一題，沒有下一題可以干擾了');
+      if(this.jamsNext[target]) return no(`${target} 已經被別人盯上了，換一個吧`);
+      const kinds = ['delay', 'shake', 'blur'];
+      this.jamsNext[target] = { by: name, type: k === 'jam' ? kinds[Math.floor(Math.random() * kinds.length)] : k };
+      p.stats.jams++;
+    }else if(k === 'shield'){
+      if(p.shield) return no('護盾已經開著了');
+      p.shield = true;
+    }else{
+      if(ph === 'reveal') return no('這題結束了，下一題再用');
+      if(c.locked.has(name)) return no('你這題已經作答了');
+      if((k === 'cut' || k === 'peek') && ph !== 'playing') return no('開始播歌後才能用');
+      if(k === 'cut'){
+        const wrong = shuffle(c.titles.map((t, i) => i).filter(i => i !== c.correct && !c.eliminated.includes(i))).slice(0, 2);
+        c.cuts[name] = wrong;
+        this.sendTo(name, { t: 'cut', qi: this.qi, idx: wrong });
+      }else if(k === 'peek'){
+        if(c.hints.length) return no('提示 1 已經出來了');
+        c.peeks.add(name);
+        this.sendTo(name, { t: 'hint', qi: this.qi, level: 1, text: this.hint1() });
+      }else{
+        if(c.allin) return no('尾盤押注題不能用這個道具');
+        c[k].add(name);
+      }
+    }
+    p.items.splice(p.items.indexOf(k), 1);
+    this.sendItems(p, { used: k, target });
+    this.payGifts(p);
   },
   onTaunt(p, text){
     const now = Date.now();
@@ -1724,20 +2055,66 @@ const H = {
     this.phase = 'ended';
     this.cur = null;
     this.jamsNext = {};
-    const songs = this.questions.map((s, i) => ({ title: s.title, artist: s.artist, art: s.art, inst: !!this.inst[i] }));
+    const songs = this.questions.map((s, i) => Object.assign(this.songInfo(s), { inst: !!this.inst[i] || !!s.inst, ace: !!s.ace }));
     this.lastEnd = [{ t: 'end', players: this.playersList(), titles: this.makeTitles() }];
-    for(let i = 0; i < songs.length; i += 8) this.lastEnd.push({ t: 'songs', at: i, list: songs.slice(i, i + 8) });   // 分批送，避免單則過大
+    for(let i = 0; i < songs.length; i += 5) this.lastEnd.push({ t: 'songs', at: i, list: songs.slice(i, i + 5) });   // 分批送，避免單則過大
     this.lastEnd.forEach(m => this.broadcast(m));
+    this.snap();
   },
-  playAgain(){
-    if(this.phase !== 'ended') return;
+  toLobby(forced){
     this.clearTimers();
+    this.gameId++;
     this.phase = 'lobby';
     this.cur = null;
     this.qi = -1;
-    for(const p of this.list()){ p.score = 0; p.streak = 0; }
-    this.broadcast({ t: 'lobby' });
+    this.jamsNext = {};
+    for(const p of this.list()){ p.score = 0; p.streak = 0; if(p.left) delete this.players[p.name]; }
+    this.broadcast({ t: 'lobby', forced: !!forced });
     this.broadcastPlayers();
+  },
+
+  /* ---------- 房間存檔：房主不小心重新整理也能救回來 ----------
+   * next 是「救回來後要從第幾題開始」；沒給代表人在大廳。 */
+  snap(next){
+    if(!net.isHost || !net.room) return;
+    try{
+      const g = Number.isInteger(next) && next < this.questions.length;
+      localStorage.setItem(HOST_KEY, JSON.stringify({
+        ver: APP_VERSION, room: net.room, token: this.token, me: net.myName, ts: Date.now(), qCount: this.qCount, rules: this.rules,
+        players: this.list().map(p => ({ name: p.name, score: p.score, isHost: p.isHost, kws: p.kws, aces: p.aces.filter(a => !a.clip), streak: p.streak, stats: p.stats, items: p.items, shield: p.shield, gift: p.gift, avatar: p.avatar, was: p.online })),
+        game: g ? { next, questions: this.questions, wheelAt: this.wheelAt, speedAt: this.speedAt, allinFrom: this.allinFrom, inst: this.inst } : null
+      }));
+    }catch(e){ console.warn('房間存檔失敗', e); }
+  },
+  restore(o){
+    this.qCount = Q_CHOICES.includes(o.qCount) ? o.qCount : DEFAULT_Q;
+    this.rules = sanitizeRules(o.rules);
+    const waitFor = [];
+    for(const p of o.players){
+      Object.defineProperty(this.players, p.name, { value: Object.assign({}, p, { online: false, ready: false, peerId: '', lastDm: 0, lastSeen: 0, clipSent: new Set() }), enumerable: true, configurable: true, writable: true });
+      if(p.was && !p.isHost) waitFor.push(p.name);
+    }
+    const g = o.game;
+    if(!g) return;
+    // 自己的音檔沒有存檔，還沒出的只能拿掉；其他題目的安排跟著往前移
+    const keep = g.questions.map((s, i) => i).filter(i => i < g.next || !g.questions[i].clip);
+    const move = m => { const r = {}; keep.forEach((old, i) => { if(m[old]) r[i] = m[old]; }); return r; };
+    this.questions = keep.map(i => g.questions[i]);
+    this.wheelAt = move(g.wheelAt); this.speedAt = move(g.speedAt); this.inst = move(g.inst);
+    this.allinFrom = keep.filter(i => i < g.allinFrom).length;
+    this.allSongs = this.questions;
+    this.gameId++;
+    this.qi = g.next - 1;
+    if(g.next >= this.questions.length) return;
+    this.phase = 'building';
+    this.buildText = '房主回來了！等大家重新連上，馬上接著玩…';
+    const until = Date.now() + 25000, gid = this.gameId;
+    const check = () => {
+      if(gid !== this.gameId || this.phase !== 'building') return;
+      if(Date.now() < until && !waitFor.every(n => this.players[n] && this.players[n].online)){ this.timers.resume = setTimeout(check, 500); return; }
+      this.nextQuestion();
+    };
+    this.timers.resume = setTimeout(check, 3000);
   }
 };
 
@@ -1747,7 +2124,8 @@ const H = {
 const AV = Object.create(null);      // 暱稱 → 頭像
 const C = {
   joined: false, me: '', phase: 'home', qi: -1, q: null, rate: 1, rules: sanitizeRules(null), qCount: DEFAULT_Q,
-  locked: false, myPick: -1, eliminated: [], optReady: false, locks: [], players: [], kwCount: 0, aceCount: 0, myKw: 0, myAce: null, audioReady: false,
+  locked: false, myPick: -1, eliminated: [], optReady: false, locks: [], players: [], kwCount: 0, aceCount: 0, myKw: 0, myAces: [], audioReady: false,
+  items: [], shield: false, itemSel: '', cuts: [], clips: {}, deaf: false,
   lastHostMsg: 0, lastReconnect: 0, wantLoadedQi: -1, hints: [], timers: [], fx: [], myAvatar: '', dmUntil: 0, songs: [], revealAt: 0,
 
   handle(m){
@@ -1762,7 +2140,9 @@ const C = {
         this.joined = true;
         this.me = m.name;
         this.myKw = m.myKw || 0;
-        this.myAce = m.ace || null;
+        this.myAces = m.aces || [];
+        this.clips = {};
+        connOk();
         renderAce();
         saveSession();
         $('#lobbyCode').textContent = net.room;
@@ -1770,6 +2150,7 @@ const C = {
         setHomeMsg('');
         if(m.restored) toast(`歡迎回來！已恢復你的分數（${m.score} 分）`, 3500);
         if(m.phase === 'lobby') showLobby();
+        else if(m.phase === 'building') show('loading');
         else if(m.phase !== 'building' && m.phase !== 'ended'){ show('game'); updateUnlockBar(); }
         updateKwStat();
         break;
@@ -1777,6 +2158,7 @@ const C = {
         toast(m.reason, 3500);
         setHomeMsg(m.reason);
         this.joined = false;
+        connSeq++; connOk();
         try{ if(net.peer) net.peer.destroy(); }catch(e){}
         net.peer = null; net.hostConn = null;
         show('home');
@@ -1800,15 +2182,28 @@ const C = {
         updateKwStat();
         toast(m.n ? `📮 已匿名投入 ${m.n} 個關鍵字` : '已收回你投的關鍵字');
         break;
-      case 'aceAck': {
-        const dropped = m.ace && this.myKw > m.n;
-        this.myAce = m.ace || null;
-        this.myKw = m.n;
+      case 'aceAck':
+        this.myAces = m.aces || [];
         renderAce();
         updateKwStat();
-        toast(m.ace ? `🃏 已鎖定，本局必出！${dropped ? '你投的第 5 個關鍵字已收回' : ''}` : '已取消王牌指定曲，關鍵字恢復 5 格', 3000);
+        toast(m.act === 'del' ? '已取消這首王牌' : m.act === 'edit' ? '🃏 王牌已更新' : `🃏 已鎖定，本局必出！（${this.myAces.length} / ${ACE_MAX}）`, 2500);
         break;
-      }
+      case 'clip': this.onClip(m); break;
+      case 'items':
+        if(m.gift && ITEMS[m.gift]) toast(`🎁 大家跟著你答對，送你一個「${ITEMS[m.gift].icon} ${ITEMS[m.gift].name}」！`, 3500);
+        if(m.used && ITEMS[m.used]){
+          const it = ITEMS[m.used];
+          toast(m.target ? `${it.icon} 已鎖定 ${m.target}，下一題生效！` : `${it.icon} 已使用「${it.name}」：${it.desc}`, 2200);
+          sfx(m.target ? 'jam' : 'go');
+        }
+        this.fresh = (m.list || []).filter(k => !this.items.includes(k));
+        this.items = (m.list || []).filter(k => ITEMS[k]);
+        this.shield = !!m.shield;
+        if(!this.items.includes(this.itemSel)) this.itemSel = '';
+        renderItems();
+        break;
+      case 'cut': this.cuts = m.idx || []; renderOptions(); break;
+      case 'closed': leaveTo('房主關閉了房間'); break;
       case 'building':
         this.phase = 'building';
         show('loading');
@@ -1818,7 +2213,9 @@ const C = {
       case 'lobby':
         this.qi = -1;
         try{ audio.pause(); }catch(e){}
+        this.clips = {};
         showLobby();
+        if(m.forced) toast('🏠 已回到大廳', 2500);
         break;
       case 'q': onQuestion(m); break;
       case 'countdown': onCountdown(m); break;
@@ -1838,11 +2235,6 @@ const C = {
         break;
       case 'wrong': onWrong(m); break;
       case 'reveal': onReveal(m); break;
-      case 'jamOk':
-        this.jamSent = m.target;
-        sfx('jam');
-        renderResults();
-        break;
       case 'dm': flyTaunt(m); break;
       case 'end': onEnd(m); break;
       case 'songs':
@@ -1853,7 +2245,7 @@ const C = {
   },
   answer(i){
     if(this.phase !== 'playing' || this.locked || this.myPick >= 0 || !this.optReady) return;
-    if(this.eliminated.includes(i) || i < 0 || i >= this.q.titles.length) return;
+    if(this.eliminated.includes(i) || this.cuts.includes(i) || i < 0 || i >= this.q.titles.length) return;
     this.myPick = i;
     sendToHost({ t: 'answer', qi: this.qi, choice: i });
     sfx('lock');
@@ -1863,10 +2255,46 @@ const C = {
     setTimeout(() => { if(this.qi === qi && this.phase === 'playing' && !this.locked && this.myPick === i){ this.myPick = -1; renderOptions(); } }, 2500);
   },
   later(fn, ms){ this.timers.push(setTimeout(fn, ms)); },
-  clear(){ this.timers.forEach(clearTimeout); this.timers = []; this.fx.forEach(clearInterval); this.fx = []; }
+  clear(){
+    this.timers.forEach(clearTimeout); this.timers = []; this.fx.forEach(clearInterval); this.fx = [];
+    if(this.deaf){ this.deaf = false; applyVolume(); }
+  },
+  /* 收房主轉來的自備音檔片段 */
+  onClip(m){
+    if(!CLIP_ID_RE.test(m.id || '') || !(m.n >= 1 && m.n <= CLIP_CHUNKS)) return;
+    const c = this.clips[m.id] || (this.clips[m.id] = { n: m.n, parts: [], got: 0 });
+    if(c.parts[m.i] === undefined){ c.parts[m.i] = m.d; c.got++; }
+    if(c.got === c.n && this.q && this.q.url === 'clip:' + m.id && this.wantLoadedQi === this.qi) loadQuestionAudio();
+  }
 };
+/* 音檔片段還沒到齊時回傳空字串 */
+function clipUrl(id){
+  const c = net.isHost ? H.clips[id] : C.clips[id];
+  if(!c || c.got !== c.n) return '';
+  if(!c.url) c.url = URL.createObjectURL(b64ToWav(c.parts.join('')));
+  return c.url;
+}
+function b64ToWav(b64){
+  const bin = atob(b64), u = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return new Blob([u], { type: 'audio/wav' });
+}
 
 /* ---------- 播放控制（只改同一個 audio 的 src） ---------- */
+/* 有指定段落的歌（王牌）：在那一段裡循環播放 */
+function segPos(pos){
+  const g = C.q && C.q.seg;
+  return g ? g[0] + pos % Math.max(1, g[1] - g[0]) : pos;
+}
+setInterval(() => {
+  if(pv.on && audio.currentTime >= pv.e - .05) stopPreview();
+  if(pv.on){ const b = $('#edPos'); if(b) b.style.left = Math.min(100, audio.currentTime / pv.total * 100) + '%'; }
+  const g = C.q && C.q.seg;
+  if(!g || (C.phase !== 'playing' && C.phase !== 'reveal') || (audio.paused && !audio.ended)) return;
+  if(audio.ended || audio.currentTime >= g[1] - .05){
+    try{ audio.currentTime = g[0]; if(audio.ended || audio.paused){ const p = audio.play(); if(p && p.catch) p.catch(() => {}); } }catch(e){}
+  }
+}, 100);
 function startPlayback(pos, rate){
   const go = () => {
     try{
@@ -1890,7 +2318,8 @@ function showResumeAudio(){
   $('#gameReadyBtn').textContent = C.audioReady ? '🔊 點此恢復音樂播放' : '🔊 點此啟用音效加入本局';
 }
 function onAudioReadyish(){
-  if(C.wantLoadedQi >= 0 && C.wantLoadedQi === C.qi){
+  if(C.q && C.q.seg && C.wantLoadedQi === C.qi && audio.currentTime < C.q.seg[0] - .3){ try{ audio.currentTime = C.q.seg[0]; }catch(e){} }   // 先跳到段落開頭緩衝
+  if(C.srcOk && C.wantLoadedQi >= 0 && C.wantLoadedQi === C.qi){
     C.wantLoadedQi = -1;
     sendToHost({ t: 'loaded', qi: C.qi });
   }
@@ -1901,6 +2330,7 @@ audio.addEventListener('ended', () => {
 });
 function unlockAudio(){
   initSfx();
+  stopPreview();
   applyVolume();
   const inGame = C.phase === 'playing' || C.phase === 'reveal';
   try{
@@ -1926,7 +2356,8 @@ function onQuestion(m){
   C.q = m; C.qi = m.qi; C.rate = m.rate || 1;
   C.locked = (m.locked || []).includes(C.me);
   C.myPick = -1; C.eliminated = m.eliminated || []; C.locks = []; C.hints = []; C.optReady = false;
-  C.jamSent = ''; C.rev = null;
+  C.rev = null; C.cuts = []; C.itemSel = '';
+  stopPreview();
   C.jam = !m.late && m.jams ? m.jams[C.me] : null;
   C.phase = 'pre';
   show('game');
@@ -1940,13 +2371,21 @@ function onQuestion(m){
   stopBar();
   try{ audio.pause(); }catch(e){}
   C.wantLoadedQi = m.qi;
+  loadQuestionAudio();
+  renderItems();
+  if(C.jam) showJamAlert(C.jam);
+}
+function loadQuestionAudio(){
+  const m = C.q, src = m.url.startsWith('clip:') ? clipUrl(m.url.slice(5)) : m.url;
+  C.srcOk = !!src;
+  if(!src){ try{ audio.src = SILENT; }catch(e){} return; }  // 自備音檔還在路上：先換掉上一題的歌，到齊會再呼叫一次
   try{
-    audio.src = m.url;
+    audio.src = src;
     audio.load();
     audio.defaultPlaybackRate = C.rate;
     audio.playbackRate = C.rate;
   }catch(e){}
-  if(C.jam) showJamAlert(C.jam);
+  if(C.phase === 'playing') startPlayback(C.q.seg ? C.q.seg[0] : 0, C.rate);
 }
 function showJamAlert(j){
   const box = $('#jamAlert');
@@ -1954,7 +2393,7 @@ function showJamAlert(j){
   box.classList.remove('hidden');
   sfx('jam');
   vibrate([80, 50, 80]);
-  setTimeout(() => box.classList.add('hidden'), 1700);
+  setTimeout(() => box.classList.add('hidden'), 2200);
 }
 /* 播歌前：輪盤演出＋2x／All-in 選擇 */
 function renderBets(){
@@ -1975,8 +2414,8 @@ function renderBets(){
     }else{
       const me = C.players.find(p => p.name === C.me), sc = me ? me.score : 0, pool = sc > 0 ? sc : 100;
       box.className = 'bets three';
-      box.innerHTML = [0, 50, 100].map(p => `<button class="bet ${p === 100 ? 'goldb' : p ? 'hotb' : ''}" data-v="${p}">${p === 100 ? 'ALL-IN' : p + '%'}<small>${p ? '押 ' + Math.round(pool * p / 100) + ' 分' : '不押'}</small></button>`).join('');
-      setStatus(`<div class="big hot">💰 尾盤押注！</div><div class="sub">你有 ${sc} 分${sc > 0 ? '' : '，送你 100 分保底籌碼'}<br>答對加押注分，答錯扣押注分${m.mode === 'race' ? '（沒作答也算輸）' : ''}</div>${instNote}`);
+      box.innerHTML = BET_PCTS.map(p => `<button class="bet ${p === 100 ? 'goldb' : p >= 50 ? 'hotb' : ''}" data-v="${p}">${p === 100 ? 'ALL-IN' : p + '%'}<small>${p ? '押 ' + Math.round(pool * p / 100) + ' 分' : '不押'}</small></button>`).join('');
+      setStatus(`<div class="big hot">💰 尾盤押注！</div><div class="sub">你有 ${sc} 分${sc > 0 ? '' : '，送你 100 分保底籌碼'}<br>答對加押注分，答錯扣押注分${m.mode === 'race' ? '（沒作答也算輸，不能跟單）' : ''}</div>${instNote}`);
     }
     startBar(ms, ms);
     ticks(ms);
@@ -2018,7 +2457,7 @@ function beginPlay(pos, playedMs, fresh){
   C.phase = 'playing';
   $('#bets').className = 'hidden';
   setPlayingStatus();
-  startPlayback(pos, C.rate);
+  startPlayback(segPos(pos), C.rate);
   if(C.q.mode === 'race'){
     const left = Math.max(0, RACE_MS - playedMs);
     startBar(left, RACE_MS);
@@ -2027,6 +2466,7 @@ function beginPlay(pos, playedMs, fresh){
   $('#feed').classList.toggle('hidden', C.q.mode === 'race');
   renderLockers();
   updateTaunts();
+  renderItems();
   const jam = fresh ? C.jam : null;
   const box = $('#options');
   if(jam && jam.type === 'delay'){
@@ -2037,6 +2477,15 @@ function beginPlay(pos, playedMs, fresh){
   }
   C.optReady = true;
   renderOptions();
+  if(jam && jam.type === 'mask'){
+    box.classList.add('masky');
+    C.later(() => box.classList.remove('masky'), 3000);
+  }
+  if(jam && jam.type === 'deaf'){
+    C.deaf = true; applyVolume();
+    setStatus('<div class="big bad">🙉 你被塞住耳朵了！</div><div class="sub">3 秒後恢復聲音</div>');
+    C.later(() => { C.deaf = false; applyVolume(); if(C.phase === 'playing') setPlayingStatus(); }, 3000);
+  }
   if(jam && jam.type === 'blur'){
     box.classList.add('blurry');
     C.later(() => box.classList.remove('blurry'), 2000);
@@ -2088,11 +2537,11 @@ function follow(name){
 function onReveal(m){
   C.clear();
   C.phase = 'reveal';
-  C.rev = m; C.revealAt = Date.now(); C.jamSent = '';
+  C.rev = m; C.revealAt = Date.now();
   stopBar();
   const s = m.song, me = m.results.find(r => r.name === C.me);
   let out;
-  if(me && me.st === 'ok') out = `<div class="outcome good">🎉 ${me.follow ? '跟單成功' : '答對了'}！ ${sign(me.d)}</div>`;
+  if(me && me.st === 'ok') out = `<div class="outcome good">🎉 ${me.follow ? '跟單成功' : '答對了'}！ ${sign(me.d)}${m.late && m.winner === C.me ? '<small style="display:block;font-size:13px">提示 2 之後才答，分數較低</small>' : ''}</div>`;
   else if(m.winner) out = `<div class="outcome">🎉 <span class="good">${esc(m.winner)}</span> 答對了！</div>`;
   else if(me && me.st === 'bad') out = `<div class="outcome bad">❌ ${me.follow ? '跟錯人了' : '答錯了'} ${sign(me.d)}</div>`;
   else out = `<div class="outcome bad">${me && me.d ? '⌛ 沒作答 ' + sign(me.d) : C.q.mode === 'race' ? '⌛ 時間到' : '😵 沒有人答對'}</div>`;
@@ -2101,7 +2550,7 @@ function onReveal(m){
   $('#status').classList.add('hidden');
   const box = $('#revealBox');
   box.classList.remove('hidden');
-  box.innerHTML = `${out}<div class="reveal"><img alt="" src="${esc(safeArt(s.art))}"><div><div class="rt">${esc(s.title)}</div><div class="ra">🎤 ${esc(s.artist)}</div><div class="rb">💿 ${esc(s.album)}</div></div></div><div id="results"></div>`;
+  box.innerHTML = `${out}<div class="reveal"><img alt="" src="${esc(safeArt(s.art))}"><div><div class="rt">${esc(s.title)}</div><div class="ra">🎤 ${esc(s.artist || '玩家自備')}</div>${s.album ? `<div class="rb">💿 ${esc(s.album)}</div>` : ''}</div>${starBtn(s)}</div><div id="results"></div>`;
   renderResults();
   if(safeArt(s.art)){
     $('#bgArt').style.backgroundImage = `url("${safeArt(s.art)}")`;
@@ -2116,24 +2565,51 @@ function onReveal(m){
   else sfx('fail');
   renderOptions();
   updateTaunts();
+  renderItems();
   if(audio.paused && audio.src && audio.src !== SILENT && !audio.ended) startPlayback(audio.currentTime || 0, 1);
 }
 function safeArt(u){ return /^https:\/\/[^"'()\s\\]+$/.test(u || '') ? u : ''; }
 function sign(n){ return n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '±0'; }
-/* 揭曉時的玩家結果列；可干擾時，其他人的頭像就是干擾按鈕 */
+/* 揭曉時的玩家結果列 */
 function renderResults(){
   const m = C.rev, box = $('#results');
   if(!m || !box) return;
-  const can = m.jamFor.includes(C.me) && !C.jamSent;
-  const online = new Set(C.players.filter(p => p.online).map(p => p.name));
-  const title = C.jamSent ? `😈 下一題 ${esc(C.jamSent)} 會被干擾！` : can ? '🎯 點一個頭像，干擾他的下一題' : '';
-  box.innerHTML = (title ? `<div class="jamt">${title}</div>` : '') + '<div class="pick">' + m.results.map(r => {
-    const jam = can && r.name !== C.me && online.has(r.name);
-    const tag = jam ? 'button' : 'div';
+  box.innerHTML = '<div class="pick">' + m.results.map(r => {
     const mark = r.st === 'ok' ? '✅' : r.st === 'bad' ? '❌' : '➖';
-    return `<${tag} class="pk${jam ? ' jam' : ''}${C.jamSent === r.name ? ' hit' : ''}" ${jam ? `data-jam="${esc(r.name)}" aria-label="干擾 ${esc(r.name)}"` : ''}>${avHtml(r.name)}<span class="n">${esc(r.name)}</span><span class="d ${r.d > 0 ? 'good' : r.d < 0 ? 'bad' : ''}">${mark}${r.d ? sign(r.d) : ''}</span>${r.follow ? `<em>跟 ${esc(r.follow)}</em>` : r.st === 'ok' && r.ms ? `<em>${(r.ms / 1000).toFixed(1)} 秒</em>` : ''}</${tag}>`;
+    const note = r.help ? `<em class="hot">被跟 ${r.help} 人${r.gift ? ' 🎁' : ''}</em>` : r.follow ? `<em>跟 ${esc(r.follow)}</em>` : r.st === 'ok' && r.ms ? `<em>${(r.ms / 1000).toFixed(1)} 秒</em>` : '';
+    return `<div class="pk">${avHtml(r.name)}<span class="n">${esc(r.name)}</span><span class="d ${r.d > 0 ? 'good' : r.d < 0 ? 'bad' : ''}">${mark}${r.d ? sign(r.d) : ''}</span>${note}</div>`;
   }).join('') + '</div>';
 }
+/* 道具列：第一下選取看說明，第二下才使用，避免搶答時誤觸 */
+function renderItems(){
+  const box = $('#items'), on = C.rules.items && ['pre', 'countdown', 'playing', 'reveal'].includes(C.phase);
+  box.classList.toggle('off', !on);
+  if(!on) return;
+  const fresh = C.fresh || [], sel = C.itemSel, it = ITEMS[sel];
+  let h = `<div class="ith${C.shield ? ' sh' : ''}"><span>🎒 我的道具</span><span>${C.shield ? '🛡️ 護盾開啟中' : ''}</span></div><div class="itr">`;
+  h += C.items.length ? C.items.map(k => `<button type="button" class="itb${ITEMS[k].atk ? ' atk' : ''}${k === sel ? ' on' : ''}${fresh.includes(k) ? ' fresh' : ''}" data-item="${k}"><i>${ITEMS[k].icon}</i>${ITEMS[k].name}</button>`).join('')
+    : `<div class="itnone">道具用完了${C.q && C.q.mode === 'race' && C.rules.follow ? '，被人跟對 ' + GIFT_EVERY + ' 次可再拿一個' : ''}</div>`;
+  h += '</div>';
+  if(it){
+    if(it.atk){
+      const ps = C.players.filter(p => p.online && p.name !== C.me);
+      h += `<div class="itp">${it.icon} ${it.desc}<div class="pick">${ps.length ? ps.map(p => `<button type="button" class="pk tgt" data-target="${esc(p.name)}">${avHtml(p.name)}<span class="n">${esc(p.name)}</span></button>`).join('') : '目前沒有其他玩家'}</div></div>`;
+    }else h += `<div class="itp">${it.icon} ${it.desc}<br><span class="hot">再按一次使用</span></div>`;
+  }
+  box.innerHTML = h;
+  C.fresh = [];
+}
+$('#items').addEventListener('click', e => {
+  const t = e.target.closest('[data-target]'), b = e.target.closest('[data-item]');
+  if(t){ sendToHost({ t: 'item', qi: C.qi, item: C.itemSel, target: t.dataset.target }); C.itemSel = ''; renderItems(); return; }
+  if(!b) return;
+  const k = b.dataset.item;
+  if(C.itemSel === k){
+    if(!ITEMS[k].atk) sendToHost({ t: 'item', qi: C.qi, item: k });
+    C.itemSel = '';
+  }else C.itemSel = k;
+  renderItems();
+});
 function onEnd(m){
   C.clear();
   C.phase = 'ended';
@@ -2189,10 +2665,10 @@ function renderOptions(){
     box.dataset.qi = m.qi;
     box.innerHTML = m.titles.map((t, i) => `<button class="opt" data-i="${i}"><span class="optn">${i + 1}</span><span>${esc(t)}</span></button>`).join('');
   }
-  const fx = ['blurry', 'shaky'].filter(k => !rev && box.classList.contains(k));
+  const fx = ['blurry', 'shaky', 'masky'].filter(k => !rev && box.classList.contains(k));
   box.className = ['options', C.locked || C.myPick >= 0 ? 'lockd' : '', rev ? 'rev' : ''].concat(fx).join(' ');
   box.querySelectorAll('.opt').forEach((b, i) => {
-    const out = C.eliminated.includes(i);
+    const out = C.eliminated.includes(i) || (C.cuts.includes(i) && !rev);
     b.disabled = rev || C.locked || C.myPick >= 0 || out;
     b.classList.toggle('elim', out && !(rev && i === C.myPick));
     b.classList.toggle('picked', i === C.myPick && !rev);
@@ -2204,9 +2680,9 @@ function renderLockers(){
   const box = $('#lockers');
   // 開播就先佔好位置，有人鎖定時選項才不會被推走
   if(C.phase !== 'playing' || C.q.mode !== 'race'){ box.classList.add('hidden'); return; }
-  const can = C.q.follow && !C.locked;
+  const can = C.q.follow && !C.locked, nth = ((C.players.find(p => p.name === C.me) || {}).fw || 0) + 1;
   box.classList.remove('hidden');
-  box.innerHTML = `<div class="t">${can && C.locks.length ? '🦵 不會？點頭像抱大腿：對拿一半，錯一起扣' : '🔒 已鎖定的玩家'}</div><div class="pick">` + (C.locks.length ? '' : '<span class="wait">還沒有人作答…</span>') + C.locks.map(l => {
+  box.innerHTML = `<div class="t">${can && C.locks.length ? `🦵 點頭像抱大腿：跟對拿 ${followPct(nth)}%，跟錯 −${followPen(nth) * (C.q.double ? 2 : 1)}` : (C.q.allin ? '🔒 已鎖定的玩家（押注題不能跟）' : '🔒 已鎖定的玩家')}</div><div class="pick">` + (C.locks.length ? '' : '<span class="wait">還沒有人作答…</span>') + C.locks.map(l => {
     const tag = can ? 'button' : 'div';
     return `<${tag} class="pk" ${can ? `data-follow="${esc(l.name)}" aria-label="跟單 ${esc(l.name)}"` : ''}>${avHtml(l.name)}<span class="n">${esc(l.name)}</span>${l.follow ? `<em>跟 ${esc(l.follow)}</em>` : ''}</${tag}>`;
   }).join('') + '</div>';
@@ -2342,7 +2818,7 @@ function renderPlayers(){
   $('#playerCount').textContent = `（${ps.filter(p => p.online).length} 人在線）`;
 }
 function updateKwStat(){
-  $('#kwStat').innerHTML = `盲投池已投入 <b>${C.kwCount}</b> 個關鍵字${C.aceCount ? `、<b>${C.aceCount}</b> 首王牌` : ''}` + (C.myKw ? `<div class="mut small-t" style="font-weight:400;margin-top:4px">你投了 ${C.myKw} 個（再次送出會覆蓋你的投票）</div>` : '');
+  $('#kwStat').innerHTML = `盲投池已投入 <b>${C.kwCount}</b> 個關鍵字${C.aceCount ? `、<b>${C.aceCount}</b> 首王牌（另外加題）` : ''}` + (C.myKw ? `<div class="mut small-t" style="font-weight:400;margin-top:4px">你投了 ${C.myKw} 個（再次送出會覆蓋你的投票）</div>` : '');
 }
 function showLobby(){
   C.clear();
@@ -2354,7 +2830,7 @@ function showLobby(){
   $('#guestPanel').classList.toggle('hidden', net.isHost);
   $('#readyBtn').classList.toggle('hidden', C.audioReady);
   $('#readyOk').classList.toggle('hidden', !C.audioReady);
-  renderPlayers(); updateKwStat(); renderRules(); renderMyAvatar();
+  renderPlayers(); updateKwStat(); renderRules(); renderMyAvatar(); renderAce(); renderKwHist(); renderItems();
 }
 /* 房主面板：依模式顯示對應開關；其他玩家看到規則摘要 */
 function renderRules(){
@@ -2362,20 +2838,19 @@ function renderRules(){
   document.querySelectorAll('#modeOpts .mode').forEach(b => { const on = b.dataset.mode === R.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $('#qOpts').innerHTML = Q_CHOICES.map(q => `<button type="button" class="qopt${q === C.qCount ? ' on' : ''}" data-q="${q}">${q}</button>`).join('');
   const sw = (k, name, desc) => `<div class="rule"><div><b>${name}</b><small>${desc}</small></div><button type="button" class="sw" role="switch" aria-checked="${R[k]}" aria-label="${name}" data-rule="${k}"></button></div>`;
-  const jamOpts = [['off', '關閉'], ['once', '每人每局 1 次'], ['bottom', '後半段排名']];
   $('#ruleBody').innerHTML =
     (buzz ? sw('x2', '🔥 播歌前盲押 2x', '每題播歌前 4 秒選擇，贏雙倍、錯也賠雙倍') + sw('wheel', '🎡 命運輪盤', '每 3～4 題觸發：極速前奏、劫富濟貧、炸彈回合')
-          : sw('follow', '🦵 抱大腿／跟單', '不會就跟已鎖定的人，對了拿一半、錯了一起扣')) +
+          : sw('follow', '🦵 抱大腿／跟單', '跟越多次拿越少（50%→20%），跟錯扣越多（50→75）；被跟的人答對有加分')) +
     sw('inst', '🎹 純樂器／伴奏回合', '約 20%～30% 的題目改播鋼琴、音樂盒或伴奏版') +
-    sw('allin', '💰 尾盤 All-in 押注', '最後 1 題（20 題以上為最後 2 題）押上 0／50／100% 分數') +
-    `<div class="rule col"><b>😈 干擾道具</b><small>揭曉時點別人的頭像，干擾他的下一題。「後半段排名」每題可用 1 次</small><div class="seg">${jamOpts.map(o => `<button type="button" data-jamrule="${o[0]}" class="${R.jam === o[0] ? 'on' : ''}">${o[1]}</button>`).join('')}</div></div>`;
+    sw('allin', '💰 尾盤 All-in 押注', '最後 1 題（20 題以上為最後 2 題）押上 0～100% 分數，不能跟單') +
+    sw('items', '🎒 道具', '開局每人隨機 2 個：干擾彈、遮字、耳塞、護盾、刪去法、偷看、加倍卡、保險');
   const chips = [buzz ? '⚡ 極速搶答' : '🏁 全員競速', C.qCount + ' 題'];
   if(buzz && R.x2) chips.push('🔥 盲押 2x');
   if(buzz && R.wheel) chips.push('🎡 命運輪盤');
   if(!buzz && R.follow) chips.push('🦵 抱大腿');
   if(R.inst) chips.push('🎹 伴奏回合');
   if(R.allin) chips.push('💰 尾盤 All-in');
-  if(R.jam !== 'off') chips.push(R.jam === 'once' ? '😈 干擾每人 1 次' : '😈 後段班可干擾');
+  if(R.items) chips.push('🎒 道具');
   $('#ruleChips').innerHTML = chips.map(c => `<span class="chip">${c}</span>`).join('');
 }
 function renderEnd(players, titles){
@@ -2391,7 +2866,7 @@ function renderEnd(players, titles){
 function renderSongs(){
   $('#songList').innerHTML = C.songs.filter(Boolean).map((s, i) => {
     const q = encodeURIComponent(cleanTitle(s.title) + ' ' + s.artist);
-    return `<li><img alt="" loading="lazy" src="${esc(safeArt(s.art))}"><span class="st">${i + 1}. ${esc(s.title)}${s.inst ? ' 🎹' : ''}<small>${esc(s.artist)}</small></span><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${q}">YouTube</a></li>`;
+    return `<li><img alt="" loading="lazy" src="${esc(safeArt(s.art))}"><span class="st">${i + 1}. ${esc(s.title)}${s.ace ? ' 🃏' : ''}${s.inst ? ' 🎹' : ''}<small>${esc(s.artist || '玩家自備')}</small></span>${starBtn(s)}<a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${q}">YouTube</a></li>`;
   }).join('');
 }
 
@@ -2447,7 +2922,7 @@ function getName(){
   return n;
 }
 function saveSession(){
-  try{ localStorage.setItem(SESSION_KEY, JSON.stringify({ room: net.room, name: C.me, ts: Date.now() })); }catch(e){}
+  try{ localStorage.setItem(SESSION_KEY, JSON.stringify({ room: net.room, name: C.me, host: net.isHost, ts: Date.now() })); }catch(e){}
 }
 function createRoom(){
   const name = getName();
@@ -2455,36 +2930,45 @@ function createRoom(){
   if(typeof Peer === 'undefined'){ setHomeMsg('PeerJS 載入失敗，請檢查網路後重新整理'); return; }
   setHomeMsg('建立房間中…');
   $('#createBtn').disabled = true;
-  tryCreate(name, 0);
+  tryCreate(name, 0, null);
 }
-function tryCreate(name, attempt){
-  const code = genCode();
-  const peer = new Peer(PEER_PREFIX + code, PEER_OPTS);
-  let opened = false;
+/* back：上次的房間存檔。同一個房號要帶同一把 token，配對伺服器才會認得是原本的房主 */
+function tryCreate(name, attempt, back){
+  const code = back ? back.room : genCode();
+  const token = back && back.token ? back.token : Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const peer = new Peer(PEER_PREFIX + code, Object.assign({ token }, PEER_OPTS));
+  let opened = false, dead = false;
+  const giveUp = text => { dead = true; try{ peer.destroy(); }catch(e){} $('#createBtn').disabled = false; setHomeMsg(text); renderBack(); };
+  const wait = setTimeout(() => { if(!opened && !dead) giveUp('連不上配對伺服器，請檢查網路再試一次'); }, 15000);
   peer.on('open', () => {
+    hideBanner();
+    if(opened) return;                                     // 之後只是重新連上配對伺服器，遊戲不受影響
+    clearTimeout(wait);
     opened = true;
     net.peer = peer; net.isHost = true; net.room = code; net.myName = name;
+    H.token = token;
     $('#createBtn').disabled = false;
     H.init();
+    if(back) H.restore(back);
     sendToHost({ t: 'join', name, ready: C.audioReady, avatar: C.myAvatar });
   });
   peer.on('connection', conn => H.onConnection(conn));
   peer.on('disconnected', () => {
-    if(!peer.destroyed){ showBanner('⚠️ 房主與信令伺服器斷線，重新連線中…'); setTimeout(() => { try{ peer.reconnect(); }catch(e){} }, 1000); }
+    if(!opened || peer.destroyed) return;
+    if(Date.now() > net.quiet) showBanner('⚠️ 和配對伺服器斷線，重新連線中（正在玩的人不受影響）');
+    setTimeout(() => { try{ if(!peer.destroyed && peer.disconnected) peer.reconnect(); }catch(e){} }, 1000);
   });
-  peer.on('open', () => hideBanner());
   peer.on('error', err => {
-    if(!opened && err.type === 'unavailable-id' && attempt < 6){
+    if(dead) return;
+    if(!opened && err.type === 'unavailable-id' && attempt < 8){
+      dead = true; clearTimeout(wait);
       try{ peer.destroy(); }catch(e){}
-      tryCreate(name, attempt + 1);
+      if(back) setHomeMsg('正在拿回原本的房號…');
+      setTimeout(() => tryCreate(name, attempt + 1, back), back ? 2500 : 0);
       return;
     }
-    if(!opened){
-      $('#createBtn').disabled = false;
-      setHomeMsg('建立房間失敗：' + err.type);
-    }else if(err.type !== 'peer-unavailable'){
-      toast('連線錯誤：' + err.type);
-    }
+    if(!opened){ clearTimeout(wait); giveUp(back ? '拿不回原本的房號，請過一分鐘再試，或直接開新房間' : '建立房間失敗：' + err.type); }
+    else if(!['peer-unavailable', 'network', 'socket-error', 'socket-closed', 'server-error', 'disconnected'].includes(err.type)) toast('連線錯誤：' + err.type);
   });
 }
 function joinRoom(){
@@ -2493,70 +2977,152 @@ function joinRoom(){
   const code = $('#roomInput').value.trim().toUpperCase();
   if(!/^[A-Z]{4}$/.test(code)){ setHomeMsg('房號是 4 個英文字母'); return; }
   if(typeof Peer === 'undefined'){ setHomeMsg('PeerJS 載入失敗，請檢查網路後重新整理'); return; }
-  connectAsClient(code, name, false);
+  connectAsClient(code, name, 1);
 }
-function connectAsClient(code, name, isRetry){
+/* 每次連線都有編號與時限，卡住就自動換一條新的重試；舊連線晚到的事件一律忽略 */
+const JOIN_TRIES = 4;
+let connSeq = 0, connTimer = 0, connWhy = '';
+function connOk(){ clearTimeout(connTimer); connTimer = 0; $('#joinBtn').disabled = false; }
+function connectAsClient(code, name, attempt){
+  const seq = ++connSeq, alive = () => seq === connSeq;
+  clearTimeout(connTimer);
   C.lastReconnect = Date.now();
   const oldPeer = net.peer;
   net.peer = null;
   net.hostConn = null;
   if(oldPeer){ try{ oldPeer.destroy(); }catch(e){} }
   net.isHost = false; net.room = code; net.myName = name;
-  if(isRetry) showBanner('⚠️ 與房主連線中斷，正在重新連線…');
-  else setHomeMsg('連線中…');
+  if(C.joined) showBanner('⚠️ 與房主連線中斷，正在重新連線…');
+  else{ $('#joinBtn').disabled = true; setHomeMsg(attempt > 1 ? `還沒連上，自動重試中（${attempt} / ${JOIN_TRIES}）…` : '連線中…'); }
+  const fail = why => {
+    if(!alive()) return;
+    connSeq++;                                             // 這條作廢
+    clearTimeout(connTimer);
+    connWhy = why;
+    if(C.joined){
+      showBanner(why === 'none' ? '⚠️ 找不到房主（可能離線或正在重新整理），持續重試中…' : '⚠️ 還沒連上房主，持續重試中…');
+      connTimer = setTimeout(reconnect, 2500);
+    }else if(attempt < JOIN_TRIES) connTimer = setTimeout(() => connectAsClient(code, name, attempt + 1), 1500);
+    else{
+      try{ if(net.peer) net.peer.destroy(); }catch(e){}
+      net.peer = null; net.hostConn = null;
+      connOk();
+      renderBack();
+      setHomeMsg(why === 'none' ? `找不到房間 ${code}，請確認房號，或請房主把遊戲畫面開著`
+        : why === 'server' ? '連不上配對伺服器，請檢查網路後再試'
+        : '找得到房間但連不到房主。請房主把遊戲畫面開著，或換個網路（例如改用手機行動網路）再試');
+    }
+  };
+  connTimer = setTimeout(() => fail(peer.open ? 'timeout' : 'server'), 12000);
   const peer = new Peer(PEER_OPTS);
   net.peer = peer;
   peer.on('open', () => {
-    if(net.peer !== peer) return;
+    if(!alive() || net.hostConn) return;
     const conn = peer.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json' });
     net.hostConn = conn;
-    const to = setTimeout(() => {
-      if(!conn.open && net.hostConn === conn && !C.joined) setHomeMsg('連線逾時，請確認房號或網路（不同網路間可能無法直連）');
-    }, 12000);
-    conn.on('open', () => {
-      clearTimeout(to);
-      connSend(conn, { t: 'join', name, ready: C.audioReady, avatar: C.myAvatar });
-    });
+    conn.on('open', () => { if(alive()) connSend(conn, { t: 'join', name, ready: C.audioReady, avatar: C.myAvatar }); });
     conn.on('data', d => { if(net.hostConn === conn) C.handle(d); });
-    conn.on('close', () => { if(net.hostConn === conn && C.joined) showBanner('⚠️ 與房主連線中斷，嘗試重新連線…'); });
+    conn.on('close', () => { if(net.hostConn === conn && C.joined) fail('closed'); });
     conn.on('error', () => {});
   });
   peer.on('error', err => {
-    if(net.peer !== peer) return;
-    if(err.type === 'peer-unavailable'){
-      if(C.joined) showBanner('⚠️ 找不到房主（房主可能離線），持續重試中…');
-      else setHomeMsg(`找不到房間 ${code}，請確認房號`);
-    }else{
-      if(C.joined) showBanner('⚠️ 連線錯誤（' + err.type + '），持續重試中…');
-      else setHomeMsg('連線錯誤：' + err.type);
-    }
-  });
-  peer.on('disconnected', () => {
-    if(net.peer === peer && !peer.destroyed){ try{ peer.reconnect(); }catch(e){} }
+    if(!alive() || connTimer === 0) return;                // 已經連上房主後，配對伺服器出錯不影響遊戲
+    fail(err.type === 'peer-unavailable' ? 'none' : 'server');
   });
 }
 function reconnect(){
   if(net.isHost || !C.joined || !net.room || !C.me) return;
-  connectAsClient(net.room, C.me, true);
+  connectAsClient(net.room, C.me, 1);
 }
 /* 玩家端心跳＋自動重連 */
 setInterval(() => {
   if(net.isHost || !C.joined) return;
   if(net.hostConn && net.hostConn.open){ try{ net.hostConn.send({ t: 'ping' }); }catch(e){} }
-  if(Date.now() - C.lastHostMsg > 10000 && Date.now() - C.lastReconnect > 8000) reconnect();
+  if(connTimer === 0 && Date.now() - C.lastHostMsg > 10000 && Date.now() - C.lastReconnect > 8000) reconnect();
 }, 2500);
+
+/* ---------- 離開、返回大廳、回到上次的房間 ---------- */
+let leaving = false;
+function goHome(){ leaving = true; location.replace(location.href.split('?')[0].split('#')[0]); }
+/* 房主關房：其他人回首頁 */
+function leaveTo(text){
+  connSeq++; clearTimeout(connTimer); connTimer = 0;
+  try{ if(net.peer) net.peer.destroy(); }catch(e){}
+  net.peer = null; net.hostConn = null;
+  C.joined = false; C.clear(); C.phase = 'home'; C.qi = -1; C.q = null;
+  try{ audio.pause(); localStorage.removeItem(SESSION_KEY); }catch(e){}
+  $('#bgArt').classList.remove('on');
+  $('#leaveModal').classList.add('hidden');
+  hideBanner();
+  renderBack();
+  show('home');
+  setHomeMsg(text);
+}
+function openLeave(){
+  const host = net.isHost, lobby = C.phase === 'lobby';
+  $('#leaveBox').innerHTML = '<h3 style="margin:0">🚪 要離開嗎？</h3>' +
+    (host ? (lobby ? '' : '<button type="button" class="btn pink" data-do="lobby">🏠 全部人返回大廳</button><div class="mut small-t">這局會直接結束，分數歸零，投過的關鍵字和王牌都會留著。</div>') +
+      '<button type="button" class="btn ghost" data-do="close">❌ 關閉房間（大家都會離開）</button>'
+      : '<button type="button" class="btn pink" data-do="leave">🚪 離開房間，回首頁</button><div class="mut small-t">遊戲中離開分數會留著，用同樣的暱稱可以再回來。</div>') +
+    '<button type="button" class="btn" data-do="no">繼續玩</button>';
+  $('#leaveModal').classList.remove('hidden');
+}
+document.addEventListener('click', e => { if(e.target.closest('[data-leave]')) openLeave(); });
+$('#leaveModal').addEventListener('click', e => {
+  const b = e.target.closest('[data-do]'), k = b ? b.dataset.do : e.target.id === 'leaveModal' ? 'no' : '';
+  if(!k) return;
+  $('#leaveModal').classList.add('hidden');
+  if(k === 'lobby') sendToHost({ t: 'toLobby' });
+  else if(k === 'leave'){ connSeq++; clearTimeout(connTimer); sendToHost({ t: 'leave' }); setTimeout(goHome, 350); }
+  else if(k === 'close'){
+    sendToHost({ t: 'close' });
+    setTimeout(() => { net.room = ''; try{ localStorage.removeItem(HOST_KEY); localStorage.removeItem(SESSION_KEY); }catch(e){} goHome(); }, 500);
+  }
+});
+function savedRoom(key, need){
+  try{ const o = JSON.parse(localStorage.getItem(key) || 'null'); return o && /^[A-Z]{4}$/.test(o.room || '') && Date.now() - o.ts < 3 * 3600 * 1000 && need(o) ? o : null; }catch(e){ return null; }
+}
+function renderBack(){
+  const h = savedRoom(HOST_KEY, o => o.ver === APP_VERSION && o.me && Array.isArray(o.players)), g = savedRoom(SESSION_KEY, o => o.name && !o.host);
+  const url = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
+  let t = '';
+  if(h) t += `<button type="button" class="btn yel" data-back="host">👑 回到我開的房間 ${h.room}</button>`;
+  if(g && (!url || url === g.room)) t += `<button type="button" class="btn grn" data-back="guest">↩️ 用「${esc(g.name)}」回到房間 ${g.room}</button>`;
+  $('#backBox').innerHTML = t;
+}
+$('#backBox').addEventListener('click', e => {
+  const b = e.target.closest('[data-back]');
+  if(!b || typeof Peer === 'undefined') return;
+  unlockAudio();                                           // 這一下點擊順便啟用音效，回去就有聲音
+  if(b.dataset.back === 'host'){
+    const o = savedRoom(HOST_KEY, () => true);
+    if(!o) return renderBack();
+    b.disabled = true;
+    setHomeMsg('正在救回房間…');
+    tryCreate(o.me, 0, o);
+  }else{
+    const o = savedRoom(SESSION_KEY, () => true);
+    if(o) connectAsClient(o.room, o.name, 1);
+  }
+});
+let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
-  if(document.visibilityState !== 'visible') return;
+  if(document.visibilityState !== 'visible'){ hiddenAt = Date.now(); return; }
   requestWakeLock();
   initSfx();
+  // 房主切走再回來時，和配對伺服器的連線常常已經斷了卻不會通知，別人就會一直卡在「連線中」：直接重新登記一次
+  if(net.isHost && net.peer && hiddenAt && Date.now() - hiddenAt > 5000){
+    net.quiet = Date.now() + 5000;
+    try{ if(net.peer.disconnected) net.peer.reconnect(); else net.peer.disconnect(); }catch(e){}
+  }
   if(!net.isHost && C.joined){
     if(!net.hostConn || !net.hostConn.open || Date.now() - C.lastHostMsg > 5000){
-      if(Date.now() - C.lastReconnect > 2000) reconnect();
+      if(Date.now() - C.lastReconnect > 3000) reconnect();
     }
   }
 });
 window.addEventListener('beforeunload', e => {
-  if(net.isHost && H.phase !== 'lobby'){ e.preventDefault(); e.returnValue = ''; }
+  if(!leaving && net.isHost && H.phase !== 'lobby'){ e.preventDefault(); e.returnValue = ''; }
 });
 
 /* =====================================================================
@@ -2583,72 +3149,345 @@ function renderAlias(i){
 }
 KW_IDS.forEach((s, i) => $(s).addEventListener('input', () => renderAlias(i)));
 
-/* 王牌指定曲：停頓 0.5 秒或按搜尋才查，並快取結果，避免撞到 iTunes 次數上限 */
-const ace = { timer: 0, seq: 0, cache: new Map(), list: [], q: '' };
-function kwIds(){ return C.myAce ? KW_IDS.slice(0, KW_MAX - 1) : KW_IDS; }
-function renderAce(){
-  const a = C.myAce, last = $(KW_IDS[KW_MAX - 1]);
-  $('#acePicked').classList.toggle('hidden', !a);
-  $('#aceSearch').classList.toggle('hidden', !!a);
-  if(a){
-    $('#acePicked').innerHTML = `<img alt="" src="${esc(safeArt(a.art))}"><span class="st">${esc(a.title)}<small>${esc(a.artist)}</small></span><button type="button" class="btn ghost small" id="aceClear">✕ 取消</button>`;
-    if(last.value.trim()){                                  // 第 5 格有字就搬到前面的空格
-      const free = KW_IDS.slice(0, KW_MAX - 1).findIndex(s => !$(s).value.trim());
-      if(free >= 0){ $(KW_IDS[free]).value = last.value; last.value = ''; renderAlias(free); renderAlias(KW_MAX - 1); }
-    }
-  }
-  last.disabled = !!a;
-  last.placeholder = a ? '🃏 已換成王牌指定曲' : '關鍵字 5';
-  $(KW_IDS[KW_MAX - 1] + 'h').classList.toggle('hidden', !!a);
+/* ---------- 我的最愛與常投關鍵字（只存在這台裝置） ---------- */
+const FAV_KEY = 'nsq_favs', KWHIST_KEY = 'nsq_kwhist', FAV_MAX = 200;
+let favs = [];
+try{ const a = JSON.parse(localStorage.getItem(FAV_KEY)); if(Array.isArray(a)) favs = a.map(validAce).filter(Boolean).slice(0, FAV_MAX); }catch(e){}
+const songReg = new Map();                                  // 畫面上出現過的歌：按星星時用編號找回資料
+function isFav(id){ return favs.some(f => f.id === id); }
+function starBtn(s){
+  if(!(s.id > 0) || !s.url) return '';                      // 自備音檔沒有網址，不能收藏
+  songReg.set(s.id, s);
+  const on = isFav(s.id);
+  return `<button type="button" class="star${on ? ' on' : ''}" data-fav="${s.id}" aria-pressed="${on}" aria-label="加入最愛">${on ? '★' : '☆'}</button>`;
 }
-function aceMsg(t){ $('#aceList').innerHTML = t ? `<div class="mut small-t">${esc(t)}</div>` : ''; }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-fav]');
+  if(!b) return;
+  const id = Number(b.dataset.fav), s = songReg.get(id);
+  if(isFav(id)) favs = favs.filter(f => f.id !== id);
+  else{
+    const f = s && validAce({ id, title: s.title, artist: s.artist, album: s.album, art: s.art, url: s.url0 || s.url, genre: s.genre });
+    if(!f) return;
+    favs = [f].concat(favs).slice(0, FAV_MAX);
+    toast('⭐ 已加入最愛，下次可以直接選來當王牌', 1800);
+  }
+  try{ localStorage.setItem(FAV_KEY, JSON.stringify(favs)); }catch(err){}
+  const on = isFav(id);
+  document.querySelectorAll(`[data-fav="${id}"]`).forEach(x => { x.classList.toggle('on', on); x.textContent = on ? '★' : '☆'; x.setAttribute('aria-pressed', on); });
+});
+function loadKwHist(){
+  try{ const a = JSON.parse(localStorage.getItem(KWHIST_KEY)); return Array.isArray(a) ? a.filter(x => x && typeof x.k === 'string' && x.k) : []; }catch(e){ return []; }
+}
+let lastKw = '';
+function rememberKw(list){
+  if(!list.length || lastKw === list.join('|')) return;     // 同一份重複送出只算一次
+  lastKw = list.join('|');
+  const h = loadKwHist();
+  for(const k of new Set(list)){
+    const o = h.find(x => aliasNorm(x.k) === aliasNorm(k));
+    if(o){ o.n++; o.t = Date.now(); } else h.push({ k: k.slice(0, 40), n: 1, t: Date.now() });
+  }
+  h.sort((a, b) => b.n - a.n || b.t - a.t);
+  try{ localStorage.setItem(KWHIST_KEY, JSON.stringify(h.slice(0, 40))); }catch(e){}
+  renderKwHist();
+}
+function renderKwHist(){
+  const box = $('#kwHist'), h = loadKwHist().slice(0, 8);
+  box.textContent = '';
+  if(!h.length) return;
+  box.append('🕘 你常投的：');
+  for(const x of h){
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = x.k;
+    b.addEventListener('click', () => {
+      const vals = KW_IDS.map(s => $(s).value.trim());
+      if(vals.includes(x.k)) return;
+      const i = vals.findIndex(v => !v);
+      if(i < 0){ toast('5 格都滿了，先清掉一格'); return; }
+      $(KW_IDS[i]).value = x.k;
+      renderAlias(i);
+    });
+    box.appendChild(b);
+  }
+}
+
+/* ---------- 王牌指定曲 ----------
+ * 搜尋：停頓 0.6 秒或按搜尋才查，並快取結果，避免撞到 iTunes 次數上限。
+ * 打歌手名時再用歌手編號補一次，盡量把那位歌手抓得到的歌都列出來。 */
+const ace = { timer: 0, seq: 0, cache: new Map(), list: [], q: '', tab: 'search' };
+let ed = null;                                              // 正在編輯的王牌
+const pv = { on: false, e: 0, total: 30 };                  // 試聽狀態
+const CLIP_SEC = 20, CLIP_RATE = 22050;
+function fmtSec(s){ return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); }
+function coverHtml(s){ return safeArt(s.art) ? `<img alt="" loading="lazy" src="${esc(safeArt(s.art))}">` : '<span class="acecover">🎵</span>'; }
+function aceNote(a){
+  return [a.artist, a.clip ? '📁 我的音檔' : a.inst ? '🎹 伴奏版' : '', a.seg && !a.clip ? `⏱ ${fmtSec(a.seg[0])}～${fmtSec(a.seg[1])}` : ''].filter(Boolean).join('・');
+}
+function renderAce(){
+  $('#acePicked').innerHTML = C.myAces.map(a => {
+    const inner = `${coverHtml(a)}<span class="st">${esc(a.title)}<small>${esc(aceNote(a))}</small></span>`;
+    return `<div class="acerow on">${a.clip ? `<div class="acemain" style="cursor:default">${inner}</div>` : `<button type="button" class="acemain" data-acedit="${a.id}" aria-label="修改 ${esc(a.title)}">${inner}</button>`}<button type="button" class="star" data-acedel="${a.id}" aria-label="取消這首">✕</button></div>`;
+  }).join('');
+  $('#aceFind').classList.toggle('hidden', !!ed || C.myAces.length >= ACE_MAX);
+  $('#aceEdit').classList.toggle('hidden', !ed);
+  document.querySelectorAll('#aceTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === ace.tab));
+  $('#aceSearch').classList.toggle('hidden', ace.tab !== 'search');
+  $('#aceFile').classList.toggle('hidden', ace.tab !== 'file');
+}
+function aceMsg(t){ $('#aceList').innerHTML = ''; $('#aceCount').textContent = t || ''; }
+function drawAceList(list, note){
+  ace.list = list;
+  $('#aceCount').textContent = note;
+  $('#aceList').innerHTML = list.map((s, i) => `<div class="acerow"><button type="button" class="acemain" data-ace="${i}">${coverHtml(s)}<span class="st">${esc(s.title)}<small>${esc(s.artist)}${s.album ? '・' + esc(s.album) : ''}</small></span></button>${starBtn(s)}</div>`).join('');
+  $('#aceList').scrollTop = 0;
+}
+function setAceTab(t){
+  ace.tab = t;
+  ace.seq++;
+  renderAce();
+  if(t === 'fav') drawAceList(favs, favs.length ? `⭐ 你的最愛，共 ${favs.length} 首` : '還沒有收藏。搜尋結果、每題揭曉和最後的歌單都可以按 ☆ 收藏。');
+  else if(t === 'file') aceMsg('');
+  else{ ace.q = ''; aceMsg(''); if($('#aceInput').value.trim()) searchAce(); }
+}
+/* 結果裡最常出現、名字又對得上的歌手 */
+function mainArtist(results, q){
+  const n = kwNorm(q), cnt = new Map();
+  for(const r of results){
+    const a = kwNorm(r.artistName);
+    if(r.artistId && a && n && (a === n || (n.length >= 2 && a.includes(n)) || (a.length >= 2 && n.includes(a) && a.length >= n.length * .7))) cnt.set(r.artistId, (cnt.get(r.artistId) || 0) + 1);
+  }
+  const top = [...cnt].sort((a, b) => b[1] - a[1])[0];
+  return top && top[1] >= 3 ? top[0] : 0;
+}
 async function searchAce(){
   clearTimeout(ace.timer);
-  const q = $('#aceInput').value.trim();
-  if(!q){ ace.seq++; ace.q = ''; ace.list = []; aceMsg(''); return; }
-  const key = q.toLowerCase();
+  const raw = $('#aceInput').value.trim();
+  if(ace.tab !== 'search') return;
+  if(!raw){ ace.seq++; ace.q = ''; ace.list = []; aceMsg(''); return; }
+  const key = raw.toLowerCase();
   if(key === ace.q) return;
   ace.q = key;
   const seq = ++ace.seq;
   let list = ace.cache.get(key);
   if(!list){
     aceMsg('🔍 搜尋中…');
+    const q = findAlias(raw) || raw;
     const order = jpKeyword(q) ? ['JP', 'TW'] : ['TW', 'JP'];
-    list = aceResults(await itunesSearch(q, order[0]));
+    let res = await itunesSearch(q, order[0], 200), store = order[0];
     if(seq !== ace.seq) return;
-    if(list.length < 3){
-      const more = aceResults(await itunesSearch(findAlias(q) || q, order[1]));
-      list = list.concat(more.filter(m => !list.some(s => s.id === m.id))).slice(0, 5);
+    if(aceResults(res).length < 5){
+      const more = await itunesSearch(q, order[1], 200);
+      if(seq !== ace.seq) return;
+      if(more.length > res.length) store = order[1];
+      res = res.concat(more);
     }
+    const who = mainArtist(res, q);
+    if(who){
+      drawAceList(aceResults(res), '先列出找到的，還在補齊…');
+      const more = await itunesLookup(who, store, true);
+      if(seq !== ace.seq) return;
+      const have = new Set(res.map(r => r.trackId));
+      res = res.filter(r => r.artistId === who).concat(more.filter(r => r.trackId && !have.has(r.trackId)), res.filter(r => r.artistId !== who));
+    }
+    const all = new Set();
+    list = aceResults(res).filter(s => !all.has(s.id) && all.add(s.id));
     if(list.length) ace.cache.set(key, list);
   }
   if(seq !== ace.seq) return;                               // 已經改搜別的字了
-  ace.list = list;
-  if(!list.length){ ace.q = ''; aceMsg('找不到有試聽的版本，加上歌手名再試試（例：Lemon 米津玄師）'); return; }
-  $('#aceList').innerHTML = list.map((s, i) => `<button type="button" class="acerow" data-ace="${i}"><img alt="" src="${esc(safeArt(s.art))}"><span class="st">${esc(s.title)}<small>${esc(s.artist)}${s.album ? '・' + esc(s.album) : ''}</small></span></button>`).join('');
+  if(!list.length){ ace.q = ''; aceMsg('找不到有試聽的版本，換個寫法或加上歌手名再試（例：Lemon 米津玄師）'); return; }
+  drawAceList(list, `共 ${list.length} 首${list.length > 5 ? '，往下捲可以看全部' : ''}`);
 }
+$('#aceTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if(b) setAceTab(b.dataset.tab); });
 $('#aceInput').addEventListener('input', e => {
   clearTimeout(ace.timer);
-  if(!e.isComposing) ace.timer = setTimeout(searchAce, 500);
+  if(!e.isComposing) ace.timer = setTimeout(searchAce, 600);
 });
-$('#aceInput').addEventListener('compositionend', () => { clearTimeout(ace.timer); ace.timer = setTimeout(searchAce, 500); });
-$('#aceInput').addEventListener('keydown', e => { if(e.key === 'Enter' && !e.isComposing) searchAce(); });
+$('#aceInput').addEventListener('compositionend', () => { clearTimeout(ace.timer); ace.timer = setTimeout(searchAce, 600); });
+$('#aceInput').addEventListener('keydown', e => { if(e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) searchAce(); });
 $('#aceBtn').addEventListener('click', searchAce);
 $('#aceList').addEventListener('click', e => {
   const b = e.target.closest('[data-ace]'), s = b && ace.list[+b.dataset.ace];
-  if(s) sendToHost({ t: 'ace', song: { id: s.id, title: s.title, artist: s.artist, album: s.album, art: s.art, url: s.url, genre: s.genre } });
+  if(!s) return;
+  const alts = shuffle(ace.list.filter(x => x.key !== s.key && sameArtist(x.artist, s.artist)).slice(0, 25)).slice(0, 6).map(x => x.clean);
+  openAceEdit(Object.assign({}, s, { alts }));
 });
-$('#acePicked').addEventListener('click', e => { if(e.target.closest('#aceClear')) sendToHost({ t: 'ace', song: null }); });
+$('#acePicked').addEventListener('click', e => {
+  const d = e.target.closest('[data-acedel]'), b = e.target.closest('[data-acedit]');
+  if(d){ if(ed && ed.song.id === +d.dataset.acedel) closeAceEdit(); sendToHost({ t: 'aceDel', id: +d.dataset.acedel }); }
+  else if(b){ const a = C.myAces.find(x => x.id === +b.dataset.acedit); if(a) openAceEdit(a); }
+});
+
+/* ---------- 王牌編輯：版本、段落、試聽 ---------- */
+function openAceEdit(a){
+  stopPreview();
+  const song = Object.assign({ key: titleKey(a.title), clean: cleanTitle(a.title), kw: '' }, a);
+  ed = { song, vocal: a.inst ? a.url0 : a.url, inst: a.inst ? { previewUrl: a.url, trackName: '' } : null, useInst: !!a.inst, total: 30, s: a.seg ? a.seg[0] : 0, len: a.seg ? a.seg[1] - a.seg[0] : 30, max: 30, busy: '' };
+  drawAceEdit();
+  renderAce();
+}
+function closeAceEdit(){ stopPreview(); ed = null; $('#aceEdit').innerHTML = ''; renderAce(); }
+function drawAceEdit(){
+  if(!ed) return;
+  const s = ed.song, file = !!ed.buf;
+  $('#aceEdit').innerHTML = (file
+    ? `<div class="edhead"><span class="acecover">📁</span><span class="st">${esc(ed.name)}<small>全長 ${fmtSec(ed.total)}，整首都能挑</small></span></div>
+       <input type="text" id="edTitle" maxlength="60" placeholder="歌名（會變成選項，一定要填）" autocomplete="off" value="${esc(s.title)}"><input type="text" id="edArtist" maxlength="60" placeholder="歌手（選填，填了選項會更像）" autocomplete="off" value="${esc(s.artist)}">`
+    : `<div class="edhead">${coverHtml(s)}<span class="st">${esc(s.title)}<small>${esc(s.artist)}</small></span>${starBtn(Object.assign({}, s, { url: ed.vocal }))}</div>
+       <div class="seg two"><button type="button" data-ver="0" class="${ed.useInst ? '' : 'on'}">🎤 唱歌版</button><button type="button" data-ver="1" class="${ed.useInst ? 'on' : ''}">🎹 伴奏版</button></div>`) +
+    `<div class="mut small-t" id="edNote" style="margin-top:8px"></div>
+     <div class="edbar"><i id="edSel"></i><b id="edPos" style="left:-9px"></b></div>
+     <div class="edrow"><span>開始</span><input type="range" id="edS" min="0" step="0.5" aria-label="開始時間"><span id="edSv"></span></div>
+     <div class="edrow"><span>長度</span><input type="range" id="edL" min="5" step="0.5" aria-label="播放長度"><span id="edLv"></span></div>
+     <button type="button" class="btn small yel" id="edPlay">▶️ 試聽這一段</button>
+     <div class="row mt"><button type="button" class="btn small ghost" id="edNo">取消</button><button type="button" class="btn small pink" id="edOk">${C.myAces.some(a => a.id === s.id) ? '✅ 儲存修改' : '🃏 鎖定這首'}</button></div>`;
+  $('#edS').max = ed.total - 5; $('#edS').value = ed.s;
+  $('#edL').max = ed.max; $('#edL').value = ed.len;
+  syncEd();
+}
+/* 開始＋長度不超出歌曲；拉開始時長度自動縮短 */
+function syncEd(){
+  ed.s = Math.min(+$('#edS').value, ed.total - 5);
+  ed.len = Math.max(5, Math.min(+$('#edL').value, ed.max, ed.total - ed.s));
+  $('#edSv').textContent = fmtSec(ed.s) + (ed.s % 1 ? '.5' : '');
+  $('#edLv').textContent = ed.len.toFixed(ed.len % 1 ? 1 : 0) + ' 秒';
+  $('#edSel').style.left = ed.s / ed.total * 100 + '%';
+  $('#edSel').style.width = ed.len / ed.total * 100 + '%';
+  $('#edNote').textContent = ed.busy || (ed.buf ? `最長 ${CLIP_SEC} 秒，題目時間內會重複播放。` : ed.useInst && ed.inst && ed.inst.trackName ? `找到：${ed.inst.trackName}／${ed.inst.artistName}` : 'iTunes 只提供 30 秒試聽，只能在這 30 秒裡挑。');
+}
+$('#aceEdit').addEventListener('input', e => {
+  if(!ed) return;
+  if(e.target.id === 'edTitle') ed.song.title = e.target.value;
+  else if(e.target.id === 'edArtist') ed.song.artist = e.target.value;
+  else{ stopPreview(); syncEd(); if(e.target.id === 'edS') $('#edL').value = ed.len; }
+});
+$('#aceEdit').addEventListener('change', e => { if(ed && e.target.id === 'edL') e.target.value = ed.len; });
+$('#aceEdit').addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if(!b || !ed || b.dataset.fav) return;
+  if(b.id === 'edNo') return closeAceEdit();
+  if(b.id === 'edPlay') return pv.on ? stopPreview() : previewEd();
+  if(b.id === 'edOk') return submitAce();
+  if(b.dataset.ver === '0'){ stopPreview(); ed.useInst = false; ed.busy = ''; drawAceEdit(); }
+  if(b.dataset.ver === '1' && !ed.useInst){
+    stopPreview();
+    const me = ed;
+    if(!ed.inst){
+      ed.busy = '🔍 正在找伴奏版…';
+      syncEd();
+      const hit = await findInstrumental(ed.song, () => ed === me, true);
+      if(ed !== me) return;
+      ed.busy = '';
+      if(!hit){ ed.busy = '😢 找不到這首的伴奏版，只能用唱歌版'; syncEd(); return; }
+      ed.inst = hit;
+    }
+    ed.useInst = true; ed.busy = '';
+    drawAceEdit();
+  }
+});
+function edSource(){ return ed.useInst && ed.inst ? ed.inst.previewUrl : ed.vocal; }
+/* 試聽也用同一個 audio，只換 src */
+async function previewEd(){
+  if(!ed || !['lobby', 'ended'].includes(C.phase)) return;
+  initSfx();
+  let src = edSource(), from = ed.s;
+  if(ed.buf){ src = URL.createObjectURL(cutWav(ed.buf, ed.s, ed.len)); from = 0; }
+  pv.on = true; pv.e = from + ed.len; pv.total = ed.buf ? 1e9 : ed.total;
+  $('#edPlay').textContent = '⏹ 停止試聽';
+  audio.src = src;
+  audio.defaultPlaybackRate = audio.playbackRate = 1;
+  const go = () => { if(pv.on && from){ try{ audio.currentTime = from; }catch(e){} } };
+  if(from) audio.addEventListener('loadedmetadata', go, { once: true });
+  const p = audio.play();
+  if(p && p.catch) p.catch(e => { if(pv.on && e && e.name !== 'AbortError'){ stopPreview(); toast('這首試聽播不出來，換一首或換個版本試試'); } });
+}
+function stopPreview(){
+  if(!pv.on) return;
+  pv.on = false;
+  try{ audio.pause(); }catch(e){}
+  const b = $('#edPlay'), p = $('#edPos');
+  if(b) b.textContent = '▶️ 試聽這一段';
+  if(p) p.style.left = '-9px';
+}
+audio.addEventListener('ended', () => { if(pv.on) stopPreview(); });
+
+/* ---------- 自己的音檔 ----------
+ * 只在自己的裝置上解碼、剪出選好的一小段，再把那段傳給房間裡的人；播放仍走同一個 audio。 */
+$('#aceFileBtn').addEventListener('click', () => $('#aceFileInput').click());
+$('#aceFileInput').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if(!f) return;
+  if(f.size > 40 * 1024 * 1024){ toast('檔案太大了（上限 40 MB）', 3000); return; }
+  aceMsg('📀 讀取音檔中…');
+  try{
+    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, raw = await f.arrayBuffer();
+    let oc;
+    try{ oc = new OC(1, 1, CLIP_RATE); }catch(err){ oc = new OC(1, 1, 44100); }        // 舊版 Safari 不接受低取樣率
+    const buf = await new Promise((ok, no) => { const p = oc.decodeAudioData(raw, ok, no); if(p && p.catch) p.catch(no); });
+    if(buf.duration < 5.5){ aceMsg('這個音檔太短了，至少要 6 秒'); return; }
+    aceMsg('');
+    const name = f.name.replace(/\.[^.]+$/, '').slice(0, 60);
+    ed = { song: { id: -(Math.floor(Math.random() * 1e12) + 1), title: name, artist: '', art: '' }, buf, name, total: Math.floor(buf.duration * 2) / 2, s: 0, len: CLIP_SEC, max: CLIP_SEC, busy: '' };
+    drawAceEdit();
+    renderAce();
+  }catch(err){ console.warn('音檔解碼失敗', err); aceMsg('這個檔案讀不出來，請換 MP3 或 M4A（串流平台下載的加密檔不能用）'); }
+});
+/* 剪出一段並轉成單聲道 WAV，頭尾做極短淡入淡出 */
+function cutWav(buf, start, len){
+  const sr = buf.sampleRate, step = Math.max(1, Math.round(sr / CLIP_RATE)), rate = sr / step;
+  const a = Math.floor(start * sr), n = Math.floor(Math.min(len, buf.duration - start) * rate);
+  const chs = Array.from({ length: Math.min(2, buf.numberOfChannels) }, (_, i) => buf.getChannelData(i));
+  const out = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, t) => { for(let i = 0; i < t.length; i++) out.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); out.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+  out.setUint32(24, rate, true); out.setUint32(28, rate * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, n * 2, true);
+  const fade = Math.floor(rate * .03);
+  for(let i = 0; i < n; i++){
+    let v = 0;
+    for(const c of chs) for(let k = 0; k < step; k++) v += c[a + i * step + k] || 0;
+    v = v / (chs.length * step) * Math.min(1, i / fade, (n - i) / fade);
+    out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true);
+  }
+  return new Blob([out.buffer], { type: 'audio/wav' });
+}
+function blobToB64(blob){
+  return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
+}
+async function submitAce(){
+  const me = ed, s = ed.song, btn = $('#edOk');
+  stopPreview();
+  const base = { id: s.id, title: String(s.title).trim(), artist: String(s.artist || '').trim(), album: s.album || '', art: s.art || '', genre: s.genre || '', alts: s.alts || [] };
+  if(!ed.buf){
+    const inst = ed.useInst && ed.inst;
+    sendToHost({ t: 'ace', song: Object.assign(base, { url: edSource(), url0: inst ? ed.vocal : '', inst: !!inst, seg: [ed.s, ed.s + ed.len] }) });
+    return closeAceEdit();
+  }
+  if(!base.title || !titleKey(base.title)){ toast('請先填歌名'); $('#edTitle').focus(); return; }
+  btn.disabled = true;
+  try{
+    const b64 = await blobToB64(cutWav(ed.buf, ed.s, ed.len)), parts = b64.match(new RegExp(`.{1,${CLIP_CHUNK}}`, 'g'));
+    const id = Math.random().toString(36).slice(2, 10).padEnd(8, '0') + Date.now().toString(36);
+    if(net.isHost) parts.forEach((d, i) => H.onClip(C.me, { id, i, n: parts.length, d }));
+    else await sendClip(net.hostConn, id, parts, p => { if(ed === me) btn.textContent = `上傳中 ${Math.round(p * 100)}%`; });
+    sendToHost({ t: 'ace', song: Object.assign(base, { clip: id, seg: [0, ed === me ? ed.len : me.len] }) });
+    if(ed === me) closeAceEdit();
+  }catch(e){
+    console.warn('音檔上傳失敗', e);
+    toast('音檔傳送失敗，請再按一次', 3000);
+    if(ed === me){ btn.disabled = false; btn.textContent = '🃏 鎖定這首'; }
+  }
+}
 
 function submitKw(){
-  const list = kwIds().map(s => $(s).value.trim()).filter(Boolean);
+  const list = KW_IDS.map(s => $(s).value.trim()).filter(Boolean);
   if(!list.length && !C.myKw){ toast('還沒輸入關鍵字喔（全部選填，不投也可以直接等開始）'); return; }
+  rememberKw(list);
   sendToHost({ t: 'kw', list });   // 空的送出＝收回自己的投票
 }
 $('#kwSubmitBtn').addEventListener('click', submitKw);
 KW_IDS.forEach(s => $(s).addEventListener('keydown', e => { if(e.key === 'Enter' && !e.isComposing) submitKw(); }));
 $('#kwLazyBtn').addEventListener('click', () => {
-  const inputs = kwIds().map(s => $(s));
+  const inputs = KW_IDS.map(s => $(s));
   const have = new Set(inputs.map(i => i.value.trim().toLowerCase()).filter(Boolean));
   const pool = shuffle(PRESETS).filter(k => !have.has(k.toLowerCase()));
   inputs.forEach(i => { if(!i.value.trim() && pool.length) i.value = pool.shift(); });
@@ -2667,7 +3506,6 @@ $('#hostPanel').addEventListener('click', e => {
   const R = Object.assign({}, C.rules);
   if(b.dataset.mode) R.mode = b.dataset.mode;
   else if(b.dataset.rule) R[b.dataset.rule] = !R[b.dataset.rule];
-  else if(b.dataset.jamrule) R.jam = b.dataset.jamrule;
   else return;
   C.rules = R;
   renderRules();
@@ -2692,11 +3530,6 @@ document.querySelectorAll('.volIcon').forEach(b => b.addEventListener('click', (
 $('#options').addEventListener('click', e => { const b = e.target.closest('.opt'); if(b && !b.disabled) C.answer(+b.dataset.i); });
 $('#bets').addEventListener('click', e => { const b = e.target.closest('.bet'); if(b && !b.disabled) pickBet(+b.dataset.v); });
 $('#lockers').addEventListener('click', e => { const b = e.target.closest('[data-follow]'); if(b) follow(b.dataset.follow); });
-$('#revealBox').addEventListener('click', e => {
-  const b = e.target.closest('[data-jam]');
-  if(!b || Date.now() - C.revealAt < 600) return;     // 剛揭曉時忽略點擊，避免搶答手勢誤觸
-  sendToHost({ t: 'jam', target: b.dataset.jam });
-});
 initDms();
 document.addEventListener('keydown', e => {
   if(e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -2714,6 +3547,7 @@ document.addEventListener('keydown', e => {
   let av = '';
   try{ av = localStorage.getItem(AVATAR_KEY) || ''; }catch(e){}
   C.myAvatar = validAvatar(av) ? av : EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+  try{ if(C.myAvatar !== av) localStorage.setItem(AVATAR_KEY, C.myAvatar); }catch(e){}   // 記住隨機抽到的，回房時頭像才不會變
   try{
     const n = localStorage.getItem(NAME_KEY);
     if(n) $('#nameInput').value = n;
@@ -2725,6 +3559,7 @@ document.addEventListener('keydown', e => {
     }
   }catch(e){}
   renderRules();
+  renderBack();
   if(typeof Peer === 'undefined') setHomeMsg('⚠️ PeerJS 載入失敗，請檢查網路後重新整理');
 })();
 </script>
