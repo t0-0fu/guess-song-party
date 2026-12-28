@@ -102,6 +102,8 @@ input[type=text]:disabled{opacity:.45}
 .star{flex:0 0 44px;width:44px;height:44px;padding:0;border:none;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--mut)}
 .star.on{color:var(--yel)}
 .acetabs{margin:0 0 10px}
+.recstep{margin:0 0 10px;padding-left:22px;font-size:14px;line-height:1.7}
+.recstep b{color:var(--yel)}
 .edhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .edbar{position:relative;height:30px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden;margin:12px 0 2px}
 .edbar i{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,var(--pink),var(--cyan))}
@@ -429,12 +431,18 @@ button.pk.tgt{border-color:var(--red)}
           <p class="mut small-t" style="margin:0 0 10px">本局<b>一定會出現</b>，另外加在題數之外，不公開是誰點的。可以挑播放段落，也能選唱歌版或伴奏版。</p>
           <div id="acePicked"></div>
           <div id="aceFind">
-            <div class="seg acetabs" id="aceTabs"><button type="button" data-tab="search" class="on">🔍 搜尋</button><button type="button" data-tab="fav">⭐ 最愛</button><button type="button" data-tab="file">📁 我的音檔</button></div>
+            <div class="seg acetabs" id="aceTabs"><button type="button" data-tab="search" class="on">🔍 搜尋</button><button type="button" data-tab="fav">⭐ 最愛</button><button type="button" data-tab="file">🔴 自己錄</button></div>
             <div id="aceSearch" class="acein"><input type="text" id="aceInput" maxlength="60" placeholder="輸入歌手或歌名" autocomplete="off" enterkeyhint="search"><button type="button" class="btn small" id="aceBtn">🔍 搜尋</button></div>
             <div id="aceFile" class="hidden">
-              <p class="mut small-t" style="margin:0 0 8px">選一首你有的 MP3／M4A，整首歌都能挑段落（最長 20 秒）。遊戲只會把那一小段傳給房間裡的人。</p>
-              <button type="button" class="btn small ghost" id="aceFileBtn">📁 選擇音檔</button>
-              <input type="file" id="aceFileInput" accept="audio/*,.mp3,.m4a,.wav,.aac,.flac" class="hidden">
+              <p class="mut small-t" style="margin:0 0 8px">整首歌想用哪一段都可以。大家只會聽到聲音，看不到畫面。</p>
+              <div id="recPc">
+                <ol class="recstep"><li>先用<b>另一個分頁</b>打開歌（YouTube、B 站都可以）</li><li>按「開始錄」，選那個分頁，記得打開<b>分享分頁音訊</b></li><li>播你要的那一段，錄夠了就回來按「停止」</li></ol>
+                <button type="button" class="btn small pink" id="recBtn">🔴 開始錄</button>
+              </div>
+              <ol class="recstep" id="recPhone"><li>用手機的<b>螢幕錄影</b>，錄下你要的那一段歌</li><li>回來這裡，選剛剛錄的影片</li></ol>
+              <button type="button" class="btn small ghost mt" id="aceFileBtn">🎬 選影片或音檔</button>
+              <p class="mut small-t" style="margin:8px 0 0">Spotify、Apple Music 通常會錄到沒聲音，請改用別的地方放歌。</p>
+              <input type="file" id="aceFileInput" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.flac,.mp4,.mov,.webm" class="hidden">
             </div>
             <div id="aceCount"></div>
             <div id="aceList"></div>
@@ -712,7 +720,7 @@ const PEER_OPTS = {
     { urls: 'stun:global.stun.twilio.com:3478' }
   ] }
 };
-const APP_VERSION = 'v2.8';
+const APP_VERSION = 'v2.9';
 const Q_CHOICES = [10, 15, 20, 25, 30];
 const DEFAULT_Q = 15;
 const KW_MAX = 5;
@@ -3280,7 +3288,7 @@ const CLIP_SEC = 20, CLIP_RATE = 22050;
 function fmtSec(s){ return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); }
 function coverHtml(s){ return safeArt(s.art) ? `<img alt="" loading="lazy" src="${esc(safeArt(s.art))}">` : '<span class="acecover">🎵</span>'; }
 function aceNote(a){
-  return [a.artist, a.clip ? '📁 我的音檔' : a.inst ? '🎹 伴奏版' : '', a.seg && !a.clip ? `⏱ ${fmtSec(a.seg[0])}～${fmtSec(a.seg[1])}` : ''].filter(Boolean).join('・');
+  return [a.artist, a.clip ? '🎬 自己準備的' : a.inst ? '🎹 伴奏版' : '', a.seg && !a.clip ? `⏱ ${fmtSec(a.seg[0])}～${fmtSec(a.seg[1])}` : ''].filter(Boolean).join('・');
 }
 function renderAce(){
   $('#acePicked').innerHTML = C.myAces.map(a => {
@@ -3301,6 +3309,7 @@ function drawAceList(list, note){
   $('#aceList').scrollTop = 0;
 }
 function setAceTab(t){
+  if(rec && t !== 'file') stopRec(true);
   ace.tab = t;
   ace.seq++;
   renderAce();
@@ -3380,6 +3389,7 @@ $('#acePicked').addEventListener('click', e => {
 
 /* ---------- 王牌編輯：版本、段落、試聽 ---------- */
 function openAceEdit(a){
+  if(rec) stopRec(true);
   stopPreview();
   const song = Object.assign({ key: titleKey(a.title), clean: cleanTitle(a.title), kw: '' }, a);
   ed = { song, vocal: a.inst ? a.url0 : a.url, inst: a.inst ? { previewUrl: a.url, trackName: '' } : null, useInst: !!a.inst, total: 30, s: a.seg ? a.seg[0] : 0, len: a.seg ? a.seg[1] - a.seg[0] : 30, max: 30, busy: '' };
@@ -3391,7 +3401,7 @@ function drawAceEdit(){
   if(!ed) return;
   const s = ed.song, file = !!ed.buf;
   $('#aceEdit').innerHTML = (file
-    ? `<div class="edhead"><span class="acecover">📁</span><span class="st">${esc(ed.name)}<small>全長 ${fmtSec(ed.total)}，整首都能挑</small></span></div>
+    ? `<div class="edhead"><span class="acecover">🎬</span><span class="st">${esc(ed.name)}<small>全長 ${fmtSec(ed.total)}，想用哪一段都可以</small></span></div>
        <input type="text" id="edTitle" maxlength="60" placeholder="歌名（會變成選項，一定要填）" autocomplete="off" value="${esc(s.title)}"><input type="text" id="edArtist" maxlength="60" placeholder="歌手（選填，填了選項會更像）" autocomplete="off" value="${esc(s.artist)}">`
     : `<div class="edhead">${coverHtml(s)}<span class="st">${esc(s.title)}<small>${esc(s.artist)}</small></span>${starBtn(Object.assign({}, s, { url: ed.vocal }))}</div>
        <div class="seg two"><button type="button" data-ver="0" class="${ed.useInst ? '' : 'on'}">🎤 唱歌版</button><button type="button" data-ver="1" class="${ed.useInst ? 'on' : ''}">🎹 伴奏版</button></div>`) +
@@ -3471,28 +3481,209 @@ function stopPreview(){
 }
 audio.addEventListener('ended', () => { if(pv.on) stopPreview(); });
 
-/* ---------- 自己的音檔 ----------
+/* ---------- 自己錄的／自己的影片、音檔 ----------
  * 只在自己的裝置上解碼、剪出選好的一小段，再把那段傳給房間裡的人；播放仍走同一個 audio。 */
+const IS_PHONE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+const CAN_REC = !IS_PHONE && !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) && typeof MediaRecorder !== 'undefined';
+const REC_MAX = 300, FILE_MAX_MB = 150;                       // 最多錄 5 分鐘；整個讀進來的檔案上限
+$('#recPc').classList.toggle('hidden', !CAN_REC);
+$('#recPhone').classList.toggle('hidden', !IS_PHONE);
+if(!CAN_REC){ $('#aceFileBtn').classList.remove('ghost'); $('#aceFileBtn').classList.add('pink'); }
+async function decodeSound(raw){
+  const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  let oc;
+  try{ oc = new OC(1, 1, CLIP_RATE); }catch(err){ oc = new OC(1, 1, 44100); }        // 舊版 Safari 不接受低取樣率
+  return new Promise((ok, no) => { const p = oc.decodeAudioData(raw, ok, no); if(p && p.catch) p.catch(no); });
+}
+/* 第一個有聲音的時間點；整段無聲回傳 -1 */
+function firstSound(buf){
+  const d = buf.getChannelData(0), e = buf.numberOfChannels > 1 ? buf.getChannelData(1) : d;
+  for(let i = 0; i < d.length; i++) if(Math.abs(d[i]) > .01 || Math.abs(e[i]) > .01) return i / buf.sampleRate;
+  return -1;
+}
+/* 手機錄的影片很大，只把裡面的聲音（AAC）挑出來讀，不把整支影片載進記憶體。
+ * 回傳每條音軌的取用函式；不是 MP4／MOV 或格式不同就回傳空陣列。 */
+async function mp4Sounds(file){
+  const view = async (a, n) => new DataView(await file.slice(a, a + n).arrayBuffer());
+  const name = (v, o) => String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3));
+  const u64 = (v, o) => v.getUint32(o) * 4294967296 + v.getUint32(o + 4);
+  let moov = null;
+  for(let at = 0, n = 0; at + 8 <= file.size && n < 200; n++){
+    const h = await view(at, 16);
+    let size = h.getUint32(0), head = 8;
+    if(size === 1 && h.byteLength >= 16){ size = u64(h, 8); head = 16; }
+    else if(size === 0) size = file.size - at;
+    if(size < head) break;
+    if(name(h, 4) === 'moov'){ if(size > 5e7) return []; moov = await view(at + head, size - head); break; }
+    at += size;
+  }
+  if(!moov) return [];
+  const kids = (a, b) => {                                    // 列出一層盒子：名稱 → [開始, 結束]
+    const out = [];
+    while(a + 8 <= b){ const n = moov.getUint32(a); if(n < 8 || a + n > b) break; out.push([name(moov, a + 4), a + 8, a + n]); a += n; }
+    return out;
+  };
+  const get = (box, ...path) => path.reduce((x, k) => x && kids(x[1], x[2]).find(y => y[0] === k), box);
+  const tracks = [];
+  for(const t of kids(0, moov.byteLength).filter(x => x[0] === 'trak')){
+    const hd = get(t, 'mdia', 'hdlr'), st = get(t, 'mdia', 'minf', 'stbl');
+    if(!hd || !st || name(moov, hd[1] + 8) !== 'soun') continue;
+    const sd = get(st, 'stsd'), sz = get(st, 'stsz'), sc = get(st, 'stsc'), co = get(st, 'stco') || get(st, 'co64');
+    if(!sd || !sz || !sc || !co || name(moov, sd[1] + 12) !== 'mp4a') continue;
+    let p = -1;                                               // esds 可能包在別的盒子裡，直接找
+    for(let i = sd[1]; i + 8 < sd[2]; i++) if(name(moov, i) === 'esds'){ p = i + 8; break; }
+    if(p < 0) continue;
+    let cfg = -1;                                             // 0x05：解碼設定
+    const len = () => { let n = 0, b; do{ b = moov.getUint8(p++); n = n << 7 | b & 127; }while(b & 128); return n; };
+    while(p < sd[2]){
+      const tag = moov.getUint8(p++), n = len();
+      if(tag === 3){ const f = moov.getUint8(p + 2); p += 3 + (f & 128 ? 2 : 0) + (f & 32 ? 2 : 0); if(f & 64) p += 1 + moov.getUint8(p); }
+      else if(tag === 4) p += 13;
+      else if(tag === 5){ cfg = p; break; }
+      else p += n;
+    }
+    if(cfg < 0) continue;
+    const c = moov.getUint16(cfg), freq = c >> 7 & 15, ch = c >> 3 & 15;
+    if(freq > 12 || !ch || ch > 7) continue;
+    const same = moov.getUint32(sz[1] + 4), count = moov.getUint32(sz[1] + 8), big = co[0] === 'co64', chunks = moov.getUint32(co[1] + 4), rows = moov.getUint32(sc[1] + 4);
+    if(!count) continue;
+    const sizes = i => same || moov.getUint32(sz[1] + 12 + i * 4), runs = [];
+    let k = 0;
+    for(let r = 0, i = 0; r < chunks && k < count; r++){
+      while(i + 1 < rows && moov.getUint32(sc[1] + 8 + (i + 1) * 12) <= r + 1) i++;
+      const per = moov.getUint32(sc[1] + 8 + i * 12 + 4), list = [];
+      for(let j = 0; j < per && k < count; j++) list.push(sizes(k++));
+      runs.push([big ? u64(moov, co[1] + 8 + r * 8) : moov.getUint32(co[1] + 8 + r * 4), list]);
+    }
+    tracks.push(async () => {                                 // 每一小格前面補上 ADTS 標頭，就是瀏覽器都認得的 .aac
+      const total = runs.reduce((a, r) => a + r[1].reduce((x, y) => x + y + 7, 0), 0);
+      if(total > 6e7) throw new Error('sound too long');
+      const out = new Uint8Array(total);
+      let o = 0;
+      const read = r => file.slice(r[0], r[0] + r[1].reduce((x, y) => x + y, 0)).arrayBuffer();
+      for(let i = 0; i < runs.length; i += 32){
+        const part = runs.slice(i, i + 32), bufs = await Promise.all(part.map(read));
+        part.forEach((r, j) => {
+          const src = new Uint8Array(bufs[j]);
+          let q = 0;
+          for(const n of r[1]){
+            const f = n + 7;
+            out.set([255, 241, 64 | freq << 2 | ch >> 2, (ch & 3) << 6 | f >> 11, f >> 3 & 255, (f & 7) << 5 | 31, 252], o);
+            out.set(src.subarray(q, q + n), o + 7);
+            o += f; q += n;
+          }
+        });
+      }
+      return out.buffer;
+    });
+  }
+  return tracks;
+}
+async function readSound(file){
+  let buf = null;
+  try{
+    for(const t of await mp4Sounds(file)){                    // iPhone 螢幕錄影可能有兩條音軌（App 聲音、麥克風），用有聲音的那條
+      const b = await decodeSound(await t());
+      if(!buf || firstSound(buf) < 0) buf = b;
+      if(firstSound(buf) >= 0) break;
+    }
+  }catch(e){ console.warn('只讀聲音失敗，改讀整個檔案', e); }
+  if(buf) return buf;
+  if(file.size > FILE_MAX_MB * 1048576) throw new Error('too big');
+  return decodeSound(await file.arrayBuffer());
+}
+/* 讀好聲音後打開段落編輯 */
+function openSoundEdit(buf, name, title){
+  const at = firstSound(buf);
+  if(at < 0){ aceMsg('🔇 裡面沒有聲音。可能是放歌的地方不給錄，換個地方放歌再試一次。'); return; }
+  if(buf.duration - at < 5.5){ aceMsg('太短了，至少要有 6 秒的歌'); return; }
+  aceMsg('');
+  const total = Math.floor(buf.duration * 2) / 2;
+  ed = { song: { id: -(Math.floor(Math.random() * 1e12) + 1), title, artist: '', art: '' }, buf, name, total, s: Math.min(Math.floor(at * 2) / 2, total - 5), len: Math.min(CLIP_SEC, total), max: Math.min(CLIP_SEC, total), busy: '' };
+  drawAceEdit();
+  renderAce();
+}
 $('#aceFileBtn').addEventListener('click', () => $('#aceFileInput').click());
 $('#aceFileInput').addEventListener('change', async e => {
   const f = e.target.files[0];
   e.target.value = '';
   if(!f) return;
-  if(f.size > 40 * 1024 * 1024){ toast('檔案太大了（上限 40 MB）', 3000); return; }
-  aceMsg('📀 讀取音檔中…');
+  if(rec) stopRec(true);
+  const seq = ++ace.seq;
+  aceMsg('📀 讀取聲音中…');
   try{
-    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, raw = await f.arrayBuffer();
-    let oc;
-    try{ oc = new OC(1, 1, CLIP_RATE); }catch(err){ oc = new OC(1, 1, 44100); }        // 舊版 Safari 不接受低取樣率
-    const buf = await new Promise((ok, no) => { const p = oc.decodeAudioData(raw, ok, no); if(p && p.catch) p.catch(no); });
-    if(buf.duration < 5.5){ aceMsg('這個音檔太短了，至少要 6 秒'); return; }
-    aceMsg('');
-    const name = f.name.replace(/\.[^.]+$/, '').slice(0, 60);
-    ed = { song: { id: -(Math.floor(Math.random() * 1e12) + 1), title: name, artist: '', art: '' }, buf, name, total: Math.floor(buf.duration * 2) / 2, s: 0, len: CLIP_SEC, max: CLIP_SEC, busy: '' };
-    drawAceEdit();
-    renderAce();
-  }catch(err){ console.warn('音檔解碼失敗', err); aceMsg('這個檔案讀不出來，請換 MP3 或 M4A（串流平台下載的加密檔不能用）'); }
+    const buf = await readSound(f), video = /^video\//.test(f.type) || /\.(mp4|mov|webm)$/i.test(f.name);
+    if(seq !== ace.seq) return;                               // 等的時候切到別的分頁了
+    openSoundEdit(buf, video ? '你選的影片' : f.name.slice(0, 60), video ? '' : f.name.replace(/\.[^.]+$/, '').slice(0, 60));
+  }catch(err){
+    console.warn('讀取聲音失敗', err);
+    if(seq === ace.seq) aceMsg(err && err.message === 'too big' ? `檔案太大了（上限 ${FILE_MAX_MB} MB），錄短一點再試` : '這個檔案讀不出聲音。影片可能沒有錄到聲音，或是加密的檔案。');
+  }
 });
+/* 錄另一個分頁的聲音（電腦版 Chrome／Edge） */
+let rec = null;
+async function startRec(){
+  stopPreview();
+  aceMsg('');
+  let stream;
+  $('#recBtn').disabled = true;
+  try{
+    stream = await navigator.mediaDevices.getDisplayMedia({
+      video: { displaySurface: 'browser', frameRate: { max: 5 } }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      selfBrowserSurface: 'exclude', systemAudio: 'include', surfaceSwitching: 'exclude'
+    });
+  }catch(e){
+    if(!e || (e.name !== 'NotAllowedError' && e.name !== 'AbortError')) aceMsg('這個瀏覽器沒辦法錄，請改用電腦版的 Chrome 或 Edge');
+    return;
+  }finally{ $('#recBtn').disabled = false; }
+  const tracks = stream.getAudioTracks();
+  if(!tracks.length || !['lobby', 'ended'].includes(C.phase)){
+    stream.getTracks().forEach(t => t.stop());
+    if(!tracks.length) aceMsg('🔇 沒有錄到聲音。請再按一次，選「分頁」，並打開「分享分頁音訊」。要用電腦版的 Chrome 或 Edge。');
+    return;
+  }
+  const me = rec = { stream, chunks: [], t0: Date.now(), drop: false, title: document.title };
+  try{
+    me.r = new MediaRecorder(new MediaStream(tracks));
+    me.r.ondataavailable = e => { if(e.data && e.data.size) me.chunks.push(e.data); };
+    me.r.onstop = () => endRec(me);
+    me.r.start(1000);
+  }catch(e){ console.warn('錄音失敗', e); rec = null; stream.getTracks().forEach(t => t.stop()); aceMsg('這個瀏覽器沒辦法錄，請改用電腦版的 Chrome 或 Edge'); return; }
+  tracks[0].addEventListener('ended', () => stopRec());       // 按了瀏覽器上方的「停止共用」也算錄完
+  const tick = () => {
+    const sec = (Date.now() - me.t0) / 1000;
+    if(!['lobby', 'ended'].includes(C.phase)){ stopRec(true); toast('已經離開大廳，錄音取消了', 3000); return; }
+    if(sec >= REC_MAX) return stopRec();
+    $('#recBtn').textContent = '⏹ 停止（已錄 ' + fmtSec(sec) + '）';
+    document.title = '🔴 錄音中 ' + fmtSec(sec);
+  };
+  me.timer = setInterval(tick, 500);
+  tick();
+}
+function stopRec(drop){
+  const me = rec;
+  if(!me) return;
+  rec = null;
+  me.drop = !!drop;
+  clearInterval(me.timer);
+  document.title = me.title;
+  $('#recBtn').textContent = '🔴 開始錄';
+  try{ if(me.r.state !== 'inactive') me.r.stop(); else endRec(me); }catch(e){ endRec(me); }
+  me.stream.getTracks().forEach(t => t.stop());
+}
+async function endRec(me){
+  if(rec === me) stopRec();                                   // 分頁被關掉等，瀏覽器自己停的
+  if(me.done) return;
+  me.done = true;
+  if(me.drop) return;
+  const seq = ++ace.seq;
+  aceMsg('📀 整理錄音中…');
+  try{
+    const buf = await decodeSound(await new Blob(me.chunks, { type: me.r.mimeType }).arrayBuffer());
+    if(seq === ace.seq) openSoundEdit(buf, '剛剛錄的', '');
+  }catch(e){ console.warn('錄音解碼失敗', e); if(seq === ace.seq) aceMsg('這次沒錄成功，請再錄一次'); }
+}
+$('#recBtn').addEventListener('click', () => rec ? stopRec() : startRec());
 /* 剪出一段並轉成單聲道 WAV，頭尾做極短淡入淡出 */
 function cutWav(buf, start, len){
   const sr = buf.sampleRate, step = Math.max(1, Math.round(sr / CLIP_RATE)), rate = sr / step;
@@ -3501,13 +3692,16 @@ function cutWav(buf, start, len){
   const out = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, t) => { for(let i = 0; i < t.length; i++) out.setUint8(o + i, t.charCodeAt(i)); };
   w(0, 'RIFF'); out.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
   out.setUint32(24, rate, true); out.setUint32(28, rate * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, n * 2, true);
-  const fade = Math.floor(rate * .03);
+  const fade = Math.floor(rate * .03), pcm = new Float32Array(n);
+  let peak = 0;
   for(let i = 0; i < n; i++){
     let v = 0;
     for(const c of chs) for(let k = 0; k < step; k++) v += c[a + i * step + k] || 0;
-    v = v / (chs.length * step) * Math.min(1, i / fade, (n - i) / fade);
-    out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true);
+    pcm[i] = v / (chs.length * step) * Math.min(1, i / fade, (n - i) / fade);
+    peak = Math.max(peak, Math.abs(pcm[i]));
   }
+  const gain = peak ? Math.max(1, Math.min(12, .8 / peak)) : 1;           // 放歌時音量開很小，錄起來也會小聲，自動補回來
+  for(let i = 0; i < n; i++) out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, pcm[i] * gain)) * 32767, true);
   return new Blob([out.buffer], { type: 'audio/wav' });
 }
 function blobToB64(blob){
