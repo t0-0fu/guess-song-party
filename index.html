@@ -712,7 +712,7 @@ const PEER_OPTS = {
     { urls: 'stun:global.stun.twilio.com:3478' }
   ] }
 };
-const APP_VERSION = 'v2.4';
+const APP_VERSION = 'v2.5';
 const Q_CHOICES = [10, 15, 20, 25, 30];
 const DEFAULT_Q = 15;
 const KW_MAX = 5;
@@ -1101,10 +1101,60 @@ function filterSongs(results, kw, strict){
       art: (r.artworkUrl100 || '').replace('100x100bb', '400x400bb'),
       url: r.previewUrl,
       genre: r.primaryGenreName || '',
+      aid: r.artistId || 0, ms: r.trackTimeMillis || 0,
       kw
     });
   }
   return out;
+}
+/* ---------- 羅馬字歌名換回日文原名 ----------
+ * 台灣商店常把日文歌名寫成羅馬字（紅蓮華 → Gurenge）。同一首歌用編號去日本商店查，就有原名。
+ * 只換日本歌：西洋歌在日本商店會變成片假名，不能換。查不到就維持原樣。 */
+const CJK_RE = /[\u3040-\u30ff\u3400-\u9fff]/;
+const JP_SKIP_GENRE_RE = /^(ポップ|K-Pop|ジャズ|クラシック|カントリー|ワールド|ブラジル音楽|ラテン|シンガーソングライター|Pop|Jazz|Classical|Country|World|Brazilian|Latin|Singer\/Songwriter)$/i;
+function jpNameOf(r, title){
+  if(!r || !r.trackName || CJK_RE.test(cleanTitle(title)) || !CJK_RE.test(cleanTitle(r.trackName))) return null;
+  if(JP_SKIP_GENRE_RE.test(r.primaryGenreName || '') || /[ァ-ヶー]・[ァ-ヶー]/.test(r.artistName || '')) return null;
+  return { title: r.trackName, artist: r.artistName || '' };
+}
+/* items：[{ id, title, aid 歌手編號, ms 長度, genre }]，回傳 編號 → { title, artist } */
+const JP_SKIP_TW_RE = /^(流行樂|鄉村樂|爵士樂|古典音樂|韓國流行樂|國語流行樂|粵語流行樂|Pop|Country|Jazz|Classical|K-Pop|Mandopop|Cantopop\/HK-Pop)$/i;
+async function jpNames(items){
+  const ids = [...new Set(items.filter(x => x.id > 0 && !CJK_RE.test(cleanTitle(x.title))).map(x => x.id))];
+  const jobs = [], map = new Map();
+  for(let i = 0; i < ids.length; i += 150) jobs.push(itunesLookup(ids.slice(i, i + 150).join(','), 'JP'));
+  const got = new Map((await Promise.all(jobs)).flat().map(r => [r.trackId, r]));
+  for(const x of items){ const n = jpNameOf(got.get(x.id), x.title); if(n) map.set(x.id, n); }
+  // 有些歌在日本是另一個編號（例如 Eve 的 Kaikai Kitan）：改用「同歌手、錄音長度相同」對回原名
+  const left = {};
+  for(const x of items){
+    if(!(x.id > 0) || got.has(x.id) || !x.aid || !x.ms || CJK_RE.test(cleanTitle(x.title)) || JP_SKIP_TW_RE.test(x.genre || '')) continue;
+    (left[x.aid] = left[x.aid] || []).push(x);
+  }
+  const who = Object.keys(left).sort((a, b) => left[b].length - left[a].length).slice(0, 9), asks = [];
+  for(let i = 0; i < who.length; i += 3) asks.push(itunesLookup(who.slice(i, i + 3).join(','), 'JP', true));
+  const jp = (await Promise.all(asks)).flat().filter(r => r && r.trackName && r.trackTimeMillis);
+  for(const aid of who) for(const x of left[aid]){
+    const near = jp.filter(r => String(r.artistId) === aid && Math.abs(r.trackTimeMillis - x.ms) <= 2)
+      .sort((a, b) => Math.abs(a.trackTimeMillis - x.ms) - Math.abs(b.trackTimeMillis - x.ms));
+    if(!near.length) continue;
+    const gap = r => Math.abs(r.trackTimeMillis - x.ms), best = near.filter(r => gap(r) === gap(near[0]));
+    if(new Set(best.map(r => titleKey(r.trackName))).size > 1) continue;      // 兩首不同的歌剛好一樣長：不猜
+    const n = jpNameOf(best[0], x.title);
+    if(n) map.set(x.id, n);
+  }
+  return map;
+}
+function renameSongs(list, map){                             // 換名後可能跟另一個版本同名，重新去重
+  const keys = new Set();
+  return list.map(s => {
+    const n = map.get(s.id);
+    return n ? Object.assign({}, s, { title: n.title, clean: cleanTitle(n.title), key: titleKey(n.title), artist: n.artist || s.artist }) : s;
+  }).filter(s => !(map.has(s.id) && BAD_RE.test(s.title)) && !keys.has(s.key) && keys.add(s.key));
+}
+async function jpResults(results){                           // 給 iTunes 原始結果用
+  const map = await jpNames(results.filter(r => r && r.trackName).map(r => ({ id: r.trackId, title: r.trackName, aid: r.artistId, ms: r.trackTimeMillis, genre: r.primaryGenreName })));
+  return results.map(r => { const n = r && map.get(r.trackId); return n ? Object.assign({}, r, { trackName: n.title, artistName: n.artist || r.artistName }) : r; });
 }
 /* ---------- 王牌指定曲 ---------- */
 /* 搜尋結果保留同名不同歌手讓玩家自己挑；翻唱、伴奏、現場版排到最後 */
@@ -1584,6 +1634,14 @@ const H = {
       await worker();
       if(gone()) return;
     }
+    this.broadcast({ t: 'building', text: '整理歌名中…' });
+    const names = await jpNames(Object.values(pools).flat().concat(this.aces.filter(a => !a.clip)));
+    if(gone()) return;
+    for(const kw in pools) pools[kw] = renameSongs(pools[kw], names);
+    this.aces = this.aces.map(a => {
+      const n = !a.clip && names.get(a.id);                  // 舊的最愛可能還存著羅馬字；干擾選項也重抓，免得一眼看穿
+      return n ? Object.assign({}, a, { title: n.title, clean: cleanTitle(n.title), key: titleKey(n.title), artist: n.artist || a.artist, alts: a.alts.filter(t => CJK_RE.test(t)) }) : a;
+    });
     this.pools = pools;
     const all = [];
     const ids = new Set();
@@ -1611,7 +1669,7 @@ const H = {
           const jp = KANA_RE.test(a.title + a.artist) || /j-pop|日本|anime|動畫|アニメ/i.test(a.genre);
           const k = kwNorm(a.artist);
           asked[k] = asked[k] || itunesSearch(a.artist, jp ? 'JP' : 'TW');
-          pool = mergeSongs(pool, same(filterSongs(await asked[k], a.artist, false)));
+          pool = mergeSongs(pool, same(filterSongs(await jpResults(await asked[k]), a.artist, false)));
         }
         this.acePools[a.id] = pool;
       }
@@ -3290,6 +3348,8 @@ async function searchAce(){
       const have = new Set(res.map(r => r.trackId));
       res = res.filter(r => r.artistId === who).concat(more.filter(r => r.trackId && !have.has(r.trackId)), res.filter(r => r.artistId !== who));
     }
+    res = await jpResults(res);
+    if(seq !== ace.seq) return;
     const all = new Set();
     list = aceResults(res).filter(s => !all.has(s.id) && all.add(s.id));
     if(list.length) ace.cache.set(key, list);
