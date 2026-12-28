@@ -160,6 +160,8 @@ input[type=text]:disabled{opacity:.45}
 .mode[data-mode=race].on{border-color:var(--cyan);background:rgba(33,230,255,.13);box-shadow:0 0 16px rgba(33,230,255,.35)}
 .qopts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .qopt{min-height:48px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.04);font-size:18px;font-weight:900;cursor:pointer}
+.qopts.fame{grid-template-columns:repeat(3,1fr)}
+.qopts.fame .qopt{font-size:14px;padding:0 4px;white-space:nowrap}
 .qopt.on{border-color:var(--pink);background:rgba(255,43,214,.18)}
 details.adv{margin:14px 0;border:1px solid var(--line);border-radius:16px;background:rgba(0,0,0,.2)}
 details.adv summary{padding:14px;font-weight:800;cursor:pointer;min-height:48px}
@@ -453,6 +455,9 @@ button.pk.tgt{border-color:var(--red)}
         </div>
         <div class="mut small-t" style="margin:14px 0 6px">本局題數</div>
         <div class="qopts" id="qOpts"></div>
+        <div class="mut small-t" style="margin:14px 0 6px">要出多有名的歌？</div>
+        <div class="qopts fame" id="fameOpts"></div>
+        <p class="mut small-t" id="fameDesc" style="margin:6px 0 0"></p>
         <details class="adv"><summary>⚙️ 房主進階規則</summary><div class="advbody" id="ruleBody"></div></details>
         <button class="btn pink" id="startBtn">▶️ 開始遊戲</button>
         <p class="mut small-t" style="margin:8px 0 0">遊戲中請保持房主畫面開啟、不要切換 App。</p>
@@ -712,7 +717,7 @@ const PEER_OPTS = {
     { urls: 'stun:global.stun.twilio.com:3478' }
   ] }
 };
-const APP_VERSION = 'v2.5';
+const APP_VERSION = 'v2.6';
 const Q_CHOICES = [10, 15, 20, 25, 30];
 const DEFAULT_Q = 15;
 const KW_MAX = 5;
@@ -896,7 +901,13 @@ const LATE_BASE = 20;                                      // 提示 2 出來後
 /* 跟單：第 n 次跟，答對拿對方的幾成／答錯扣幾分 */
 function followPct(n){ return Math.max(20, 50 - 5 * (n - 1)); }
 function followPen(n){ return Math.min(75, 50 + 5 * (n - 1)); }
-const RULES_DEFAULT = { mode: 'buzz', inst: true, items: true, allin: true, x2: true, wheel: true, follow: true };
+/* 要出多有名的歌：每組關鍵字優先從最紅的前幾首抽（歌不夠才往後補） */
+const FAME = {
+  hot: { n: 20, name: '😄 紅歌為主', desc: '大多是大家聽過的歌，最好猜。' },
+  mid: { n: 40, name: '🙂 普通', desc: '紅歌比較多，偶爾會有比較少聽到的歌。' },
+  all: { n: 60, name: '🤯 冷門也來', desc: '很少人聽過的歌也會出，最難。' }
+};
+const RULES_DEFAULT = { mode: 'buzz', fame: 'mid', inst: true, items: true, allin: true, x2: true, wheel: true, follow: true };
 const RULES_KEY = 'nsq_rules_v2';
 const AVATAR_KEY = 'nsq_avatar';
 const AV_MAX = 14000;             // PeerJS 單則 JSON 訊息上限約 16KB，頭像需小於此長度
@@ -904,6 +915,7 @@ function sanitizeRules(r){
   const o = Object.assign({}, RULES_DEFAULT);
   if(r && typeof r === 'object'){
     if(r.mode === 'buzz' || r.mode === 'race') o.mode = r.mode;
+    if(typeof r.fame === 'string' && Object.prototype.hasOwnProperty.call(FAME, r.fame)) o.fame = r.fame;
     if(r.jam === 'off') o.items = false;                  // 舊版設定
     ['inst', 'items', 'allin', 'x2', 'wheel', 'follow'].forEach(k => { if(typeof r[k] === 'boolean') o[k] = r[k]; });
   }
@@ -1637,7 +1649,7 @@ const H = {
     this.broadcast({ t: 'building', text: '整理歌名中…' });
     const names = await jpNames(Object.values(pools).flat().concat(this.aces.filter(a => !a.clip)));
     if(gone()) return;
-    for(const kw in pools) pools[kw] = renameSongs(pools[kw], names);
+    for(const kw in pools) pools[kw] = renameSongs(pools[kw], names).map((s, i) => Object.assign({}, s, { rank: i }));   // rank：越小越紅
     this.aces = this.aces.map(a => {
       const n = !a.clip && names.get(a.id);                  // 舊的最愛可能還存著羅馬字；干擾選項也重抓，免得一眼看穿
       return n ? Object.assign({}, a, { title: n.title, clean: cleanTitle(n.title), key: titleKey(n.title), artist: n.artist || a.artist, alts: a.alts.filter(t => CJK_RE.test(t)) }) : a;
@@ -1681,12 +1693,12 @@ const H = {
     const usedIds = new Set(this.aces.map(s => s.id)), usedKeys = new Set(this.aces.map(s => s.key));
     const bags = {};
     for(const k in this.pools){
-      const sh = shuffle(this.pools[k]);
-      bags[k] = [sh.filter(s => !recent.has(s.id)), sh.filter(s => recent.has(s.id))];
+      const top = FAME[this.rules.fame].n, sh = shuffle(this.pools[k]), hot = sh.filter(s => !(s.rank >= top)), cold = sh.filter(s => s.rank >= top).sort((a, b) => a.rank - b.rank);
+      bags[k] = [hot, cold].flatMap(l => [l.filter(s => !recent.has(s.id)), l.filter(s => recent.has(s.id))]);
     }
     const draw = src => {                                    // 從這個來源的下一組關鍵字抽一首
-      for(const lv of [0, 1]) for(let j = 0; j < src.ks.length; j++){
-        const at = (src.i + j) % src.ks.length, arr = (bags[src.ks[at]] || [[], []])[lv];
+      for(const lv of [0, 1, 2, 3]) for(let j = 0; j < src.ks.length; j++){
+        const at = (src.i + j) % src.ks.length, arr = (bags[src.ks[at]] || [[], [], [], []])[lv];
         while(arr.length){
           const s = arr.shift();
           if(usedIds.has(s.id) || usedKeys.has(s.key)) continue;
@@ -1763,8 +1775,14 @@ const H = {
         picks.push(s);
       }
     };
-    if(ans.ace) add(this.acePools[ans.id] || []);
-    add((this.pools[ans.kw] || []).slice(0, 25).filter(s => s.id !== ans.id));
+    // 選項挑跟答案差不多紅的歌，才不會「三首都聽過，那就是剩下那首」
+    if(ans.ace){
+      const pool = this.acePools[ans.id] || [], near = new Set((ans.alts || []).map(titleKey));
+      add(pool.filter(s => near.has(s.key)));
+      add(pool);
+    }
+    const at = ans.rank || 0;
+    add((this.pools[ans.kw] || []).filter(s => s.key !== ans.key && s.id !== ans.id).sort((a, b) => Math.abs((a.rank || 0) - at) - Math.abs((b.rank || 0) - at)).slice(0, 10));
     if(picks.length < 3 && ans.genre) add(this.allSongs.filter(s => s.id !== ans.id && s.genre === ans.genre));
     if(picks.length < 3) add(this.allSongs.filter(s => s.id !== ans.id));
     const opts = shuffle([ans].concat(picks));
@@ -2895,6 +2913,8 @@ function renderRules(){
   const R = C.rules, buzz = R.mode === 'buzz';
   document.querySelectorAll('#modeOpts .mode').forEach(b => { const on = b.dataset.mode === R.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $('#qOpts').innerHTML = Q_CHOICES.map(q => `<button type="button" class="qopt${q === C.qCount ? ' on' : ''}" data-q="${q}">${q}</button>`).join('');
+  $('#fameOpts').innerHTML = Object.keys(FAME).map(k => `<button type="button" class="qopt${k === R.fame ? ' on' : ''}" data-fame="${k}" aria-pressed="${k === R.fame}">${FAME[k].name}</button>`).join('');
+  $('#fameDesc').textContent = FAME[R.fame].desc;
   const sw = (k, name, desc) => `<div class="rule"><div><b>${name}</b><small>${desc}</small></div><button type="button" class="sw" role="switch" aria-checked="${R[k]}" aria-label="${name}" data-rule="${k}"></button></div>`;
   $('#ruleBody').innerHTML =
     (buzz ? sw('x2', '🔥 播歌前盲押 2x', '每題播歌前 4 秒選擇，贏雙倍、錯也賠雙倍') + sw('wheel', '🎡 命運輪盤', '每 3～4 題觸發：極速前奏、劫富濟貧、炸彈回合')
@@ -2902,7 +2922,7 @@ function renderRules(){
     sw('inst', '🎹 純樂器／伴奏回合', '約 20%～30% 的題目改播鋼琴、音樂盒或伴奏版') +
     sw('allin', '💰 尾盤 All-in 押注', '最後 1 題（20 題以上為最後 2 題）押上 0～100% 分數，不能跟單') +
     sw('items', '🎒 道具', '開局每人隨機 2 個：干擾彈、遮字、耳塞、護盾、刪去法、偷看、加倍卡、保險');
-  const chips = [buzz ? '⚡ 極速搶答' : '🏁 全員競速', C.qCount + ' 題'];
+  const chips = [buzz ? '⚡ 極速搶答' : '🏁 全員競速', C.qCount + ' 題', FAME[R.fame].name];
   if(buzz && R.x2) chips.push('🔥 盲押 2x');
   if(buzz && R.wheel) chips.push('🎡 命運輪盤');
   if(!buzz && R.follow) chips.push('🦵 抱大腿');
@@ -3369,7 +3389,8 @@ $('#aceBtn').addEventListener('click', searchAce);
 $('#aceList').addEventListener('click', e => {
   const b = e.target.closest('[data-ace]'), s = b && ace.list[+b.dataset.ace];
   if(!s) return;
-  const alts = shuffle(ace.list.filter(x => x.key !== s.key && sameArtist(x.artist, s.artist)).slice(0, 25)).slice(0, 6).map(x => x.clean);
+  const at = ace.list.indexOf(s), gap = x => Math.abs(ace.list.indexOf(x) - at);           // 挑跟這首差不多紅的當其他選項
+  const alts = shuffle(ace.list.filter(x => x.key !== s.key && sameArtist(x.artist, s.artist)).sort((a, b) => gap(a) - gap(b)).slice(0, 10)).slice(0, 6).map(x => x.clean);
   openAceEdit(Object.assign({}, s, { alts }));
 });
 $('#acePicked').addEventListener('click', e => {
@@ -3565,6 +3586,7 @@ $('#hostPanel').addEventListener('click', e => {
   if(b.dataset.q){ C.qCount = +b.dataset.q; sendToHost({ t: 'setQ', n: C.qCount }); renderRules(); return; }
   const R = Object.assign({}, C.rules);
   if(b.dataset.mode) R.mode = b.dataset.mode;
+  else if(b.dataset.fame) R.fame = b.dataset.fame;
   else if(b.dataset.rule) R[b.dataset.rule] = !R[b.dataset.rule];
   else return;
   C.rules = R;
